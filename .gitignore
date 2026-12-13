@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Environment & secrets
+.env
+server/.env
+
+# Runtime session store & logs
+server/sessions/
+*.log
+
+# Expo / Mobile build artifacts
+mobile/.expo/
+mobile/.expo-check/
+mobile/dist/
+mobile/web-build/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.superpowers/
