@@ -6,11 +6,11 @@
 
 ## RESUME HEADER (Đọc 5 dòng này đầu tiên khi khôi phục sau gián đoạn)
 
-- **Active Checkpoint:** `CP1` (Cơ sở dữ liệu MySQL, Kết nối, Xác thực & Nạp dữ liệu mẫu)
-- **Active Task:** `CP1 — Step 1`
+- **Active Checkpoint:** `CP2` (Máy chủ Express & Toàn bộ REST API `/api/*` + Bảo mật)
+- **Active Task:** `CP2 — Step 1`
 - **Status:** `IN_PROGRESS`
-- **Last Verified Step:** `CP0` hoàn tất — Git init nhánh `feat/school-grade-portal`, cài 124 gói `server/`, kiểm chứng kết nối MySQL 8.0 (`MYSQL_OK` với `allowPublicKeyRetrieval: true`).
-- **Next Exact Action:** Chạy TDD cho `CP1`: viết test `server/tests/cp1-db-auth.test.js`, xem FAIL, sau đó viết `database.sql`, `db.js`, `auth.js`, `seed.js` và chạy PASS.
+- **Last Verified Step:** `CP1` hoàn tất — `npm run seed` thành công (`SEED_OK`), `npm test` PASS 4/4 (`cp1-db-auth.test.js`).
+- **Next Exact Action:** Chạy TDD cho `CP2`: viết `server/tests/cp2-api.test.js` (xác nhận FAIL), rồi viết `server/routes/api.js`, `server/routes/admin.js`, `server/server.js` và chạy PASS.
 - **Environment Notes:** Windows PowerShell 5.1; Node `v24.22.1`; npm `11.19.1`; MySQL 8.0 (`MySQL80`) đang chạy; Android Emulator (`Medium_Phone`, `Medium_Phone_API_37.0`); Expo SDK `58`.
 
 ### Giao thức khôi phục & cập nhật bắt buộc cho AI Agent
@@ -105,27 +105,27 @@
   - `attachUser(req, res, next)`: gắn `req.user` từ `req.session?.user` hoặc `Authorization: Bearer <token>`
   - `requireAuth`, `requireAdmin`, `requireStudentAccess(paramName = 'code')`
 
-- [ ] **Step 1: Viết test thất bại `server/tests/cp1-db-auth.test.js`**
+- [x] **Step 1: Viết test thất bại `server/tests/cp1-db-auth.test.js`**
   Kiểm tra:
   - `hashPassword`/`verifyPassword` đúng mật khẩu trả `true`, sai trả `false`, 2 lần hash cùng mật khẩu sinh salt khác nhau.
   - `calcSubjectAvg(8, 8.5, 9)` trả `8.67`; `classifyAverage(8.0)` = `'Tốt'`, `6.5` = `'Khá'`, `5.0` = `'Đạt'`, `4.99` = `'Chưa đạt'`.
   - `signToken`/`verifyToken` giữ nguyên `{ id, username, full_name, role, student_code }`.
   - Truy vấn MySQL xác nhận đủ 6 bảng (`students`, `users`, `grades`, `comments`, `contacts`, `site_info`) và sau khi seed có 1 `admin`, 3 học sinh (`HS001`, `HS002`, `HS003`) mỗi em đủ 8 môn × 2 kỳ (`HK1`, `HK2`), và xóa 1 học sinh thử nghiệm tự cascade xóa `users`, `grades`, `comments`.
-- [ ] **Step 2: Chạy test xác nhận đang FAIL**
+- [x] **Step 2: Chạy test xác nhận đang FAIL**
   Run: `cd server; npm test`
   Expected: FAIL (`Cannot find module '../db'` hoặc `'../auth'`)
-- [ ] **Step 3: Viết `server/database.sql`**
+- [x] **Step 3: Viết `server/database.sql`**
   Định nghĩa database `school_grades_db` (`utf8mb4_unicode_ci`) và 6 bảng: `students`, `users` (`UNIQUE` + `FK student_code ON DELETE CASCADE`), `grades` (`UNIQUE (student_code, semester, subject_name)`, `CHECK` 0..10, `FK ON DELETE CASCADE`), `comments` (`CHECK rating BETWEEN 1 AND 5`, `FK ON DELETE CASCADE`), `contacts`, `site_info`.
-- [ ] **Step 4: Viết `server/db.js` và `server/auth.js`**
+- [x] **Step 4: Viết `server/db.js` và `server/auth.js`**
   Implement đúng chữ ký trong mục `Interfaces`, có comment tiếng Việt rõ ràng ở từng hàm.
-- [ ] **Step 5: Viết và chạy `server/seed.js`**
+- [x] **Step 5: Viết và chạy `server/seed.js`**
   Đọc và chạy `database.sql` (qua connection `multipleStatements: true`), sau đó nạp idempotent dữ liệu mẫu: `admin` / `Admin@123`, `HS001` (Nguyễn Minh Anh, `12A1`), `HS002` (Trần Quốc Bảo, `12A1`), `HS003` (Lê Thu Hà, `12A2`) mật khẩu `123456`, điểm đủ 8 môn × 2 kỳ, 5 bình luận mẫu, 2 liên hệ mẫu, và 4 khóa `site_info` (`home_intro`, `about_intro`, `contact_info`, `total_views = '0'`).
   Run: `cd server; npm run seed`
   Expected: In ra thông báo seed thành công, exit code `0`.
-- [ ] **Step 6: Chạy test CP1 xác nhận PASS**
+- [x] **Step 6: Chạy test CP1 xác nhận PASS**
   Run: `cd server; npm test`
   Expected: Toàn bộ test trong `cp1-db-auth.test.js` PASS.
-- [ ] **Step 7: Cập nhật `docs/PROGRESS_CHECKLIST.md`, `docs/CODE_MAP.md` và commit**
+- [x] **Step 7: Cập nhật `docs/PROGRESS_CHECKLIST.md`, `docs/CODE_MAP.md` và commit**
   `git add docs/ server/database.sql server/db.js server/auth.js server/seed.js server/tests/cp1-db-auth.test.js && git commit -m "feat(cp1): MySQL schema, db helpers, auth module, and seed data"`
 
 ---
@@ -362,3 +362,4 @@
 | :--- | :---: | :--- |
 | 2026-12-13 | Pre-CP0 | Chuyển 20 slide & `Yeu cau BTL.pdf` vào `ref/`; người dùng đã duyệt `docs/DESIGN.md`; lập xong kế hoạch triển khai trong `docs/PROGRESS_CHECKLIST.md` và khởi tạo `docs/CODE_MAP.md`. |
 | 2026-12-13 | CP0 | Hoàn tất: tạo nhánh `feat/school-grade-portal`, cài gói `server/`, kiểm chứng kết nối MySQL 8.0 (`MYSQL_OK` — Ruling: bật `allowPublicKeyRetrieval: true` cho MySQL 8.0 localhost `caching_sha256_password`). |
+| 2026-12-13 | CP1 | Hoàn tất: tạo 6 bảng MySQL (`database.sql`), `db.js`, `auth.js`, `seed.js`; `npm run seed` (`SEED_OK`), `npm test` PASS 4/4 (bao gồm cascade delete & TT22). |

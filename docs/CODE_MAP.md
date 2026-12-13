@@ -41,7 +41,7 @@
 | :---: | :---: | :--- | :--- |
 | Pre-CP0 | ✅ Đã xong | `ref/slides/*.pptx`, `ref/Yeu cau BTL.pdf`, `docs/DESIGN.md`, `docs/PROGRESS_CHECKLIST.md`, `docs/CODE_MAP.md` | Sắp xếp thư mục, chốt thiết kế & lập kế hoạch |
 | **CP0** | ✅ Đã xong | `.gitignore`, `server/package.json`, `server/.env.example`, `server/.env` | Khởi tạo Git nhánh `feat/school-grade-portal` & cài gói server |
-| **CP1** | ⬜ Chờ chạy | `server/database.sql`, `server/db.js`, `server/auth.js`, `server/seed.js`, `server/tests/cp1-db-auth.test.js` | CSDL 6 bảng, kết nối, xác thực & dữ liệu mẫu |
+| **CP1** | ✅ Đã xong | `server/database.sql`, `server/db.js`, `server/auth.js`, `server/seed.js`, `server/tests/cp1-db-auth.test.js` | CSDL 6 bảng, kết nối, xác thực & dữ liệu mẫu (4/4 test PASS) |
 | **CP2** | ⬜ Chờ chạy | `server/server.js`, `server/routes/api.js`, `server/routes/admin.js`, `server/tests/cp2-api.test.js` | Máy chủ Express + toàn bộ REST API |
 | **CP3** | ⬜ Chờ chạy | `server/routes/pages.js`, `server/views/partials/*`, `server/views/index.ejs`, `server/views/about.ejs`, `server/public/style.css`, `server/public/common.js`, `server/tests/cp3-web-public.test.js` | Khung EJS, CSS 3 ngưỡng, Trang chủ + Popup Cookie, Giới thiệu/Liên hệ |
 | **CP4** | ⬜ Chờ chạy | `server/views/login.ejs`, `server/views/student.ejs`, `server/public/login.js`, `server/public/student.js`, `server/tests/cp4-web-student.test.js` | Trang Đăng nhập & Trang Bảng điểm theo mã + Bình luận |
