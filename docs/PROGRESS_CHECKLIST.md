@@ -6,11 +6,11 @@
 
 ## RESUME HEADER (Đọc 5 dòng này đầu tiên khi khôi phục sau gián đoạn)
 
-- **Active Checkpoint:** `CP0` (Chờ duyệt kế hoạch để bắt đầu triển khai)
-- **Active Task:** `CP0 — Step 1`
-- **Status:** `READY_FOR_APPROVAL`
-- **Last Verified Step:** Thiết kế `docs/DESIGN.md` đã được người dùng phê duyệt (2026-12-13)
-- **Next Exact Action:** Sau khi người dùng duyệt kế hoạch và chọn cách thực thi, chạy `CP0` (khởi tạo Git, cấu hình `server/package.json`, `server/.env` kết nối MySQL80, cài dependencies).
+- **Active Checkpoint:** `CP1` (Cơ sở dữ liệu MySQL, Kết nối, Xác thực & Nạp dữ liệu mẫu)
+- **Active Task:** `CP1 — Step 1`
+- **Status:** `IN_PROGRESS`
+- **Last Verified Step:** `CP0` hoàn tất — Git init nhánh `feat/school-grade-portal`, cài 124 gói `server/`, kiểm chứng kết nối MySQL 8.0 (`MYSQL_OK` với `allowPublicKeyRetrieval: true`).
+- **Next Exact Action:** Chạy TDD cho `CP1`: viết test `server/tests/cp1-db-auth.test.js`, xem FAIL, sau đó viết `database.sql`, `db.js`, `auth.js`, `seed.js` và chạy PASS.
 - **Environment Notes:** Windows PowerShell 5.1; Node `v24.22.1`; npm `11.19.1`; MySQL 8.0 (`MySQL80`) đang chạy; Android Emulator (`Medium_Phone`, `Medium_Phone_API_37.0`); Expo SDK `58`.
 
 ### Giao thức khôi phục & cập nhật bắt buộc cho AI Agent
@@ -69,16 +69,16 @@
 **Interfaces:**
 - Produces: Môi trường Node/npm sẵn sàng trong `server/` với scripts `start`, `seed`, `test` (`node --test`).
 
-- [ ] **Step 1: Khởi tạo Git repo và tạo `.gitignore`**
+- [x] **Step 1: Khởi tạo Git repo và tạo `.gitignore`**
   Tạo `.gitignore` bỏ qua `node_modules/`, `server/.env`, `server/sessions/`, `mobile/.expo/`, `*.log`. Chạy `git init` nếu chưa có `.git`.
-- [ ] **Step 2: Tạo `server/package.json` và cài đúng các thư viện trong bài giảng**
+- [x] **Step 2: Tạo `server/package.json` và cài đúng các thư viện trong bài giảng**
   Dependencies: `express`, `ejs`, `mysql2`, `express-session`, `session-file-store`, `cookie-parser`, `cors`, `jsonwebtoken`, `dotenv`. Scripts: `"start": "node server.js"`, `"seed": "node seed.js"`, `"test": "node --test tests/*.test.js"`.
-- [ ] **Step 3: Tạo `server/.env.example` và `server/.env`**
+- [x] **Step 3: Tạo `server/.env.example` và `server/.env`**
   Biến: `PORT=3000`, `DB_HOST=localhost`, `DB_PORT=3306`, `DB_USER=root`, `DB_PASSWORD=...`, `DB_NAME=school_grades_db`, `SESSION_SECRET=...`, `JWT_SECRET=...`.
-- [ ] **Step 4: Kiểm chứng kết nối MySQL 8.0 cục bộ**
+- [x] **Step 4: Kiểm chứng kết nối MySQL 8.0 cục bộ**
   Run: `node -e "require('dotenv').config({path:'server/.env'}); const m=require('./server/node_modules/mysql2/promise'); m.createConnection({host:process.env.DB_HOST,user:process.env.DB_USER,password:process.env.DB_PASSWORD}).then(c=>{console.log('MYSQL_OK'); return c.end();})"`
   Expected: `MYSQL_OK`
-- [ ] **Step 5: Cập nhật `docs/PROGRESS_CHECKLIST.md`, `docs/CODE_MAP.md` và commit**
+- [x] **Step 5: Cập nhật `docs/PROGRESS_CHECKLIST.md`, `docs/CODE_MAP.md` và commit**
   `git add .gitignore docs/ server/package.json server/package-lock.json server/.env.example && git commit -m "chore(cp0): init repo, docs, and server dependencies"`
 
 ---
@@ -361,3 +361,4 @@
 | Thời gian | Checkpoint | Tóm tắt việc đã làm & kết quả kiểm chứng |
 | :--- | :---: | :--- |
 | 2026-12-13 | Pre-CP0 | Chuyển 20 slide & `Yeu cau BTL.pdf` vào `ref/`; người dùng đã duyệt `docs/DESIGN.md`; lập xong kế hoạch triển khai trong `docs/PROGRESS_CHECKLIST.md` và khởi tạo `docs/CODE_MAP.md`. |
+| 2026-12-13 | CP0 | Hoàn tất: tạo nhánh `feat/school-grade-portal`, cài gói `server/`, kiểm chứng kết nối MySQL 8.0 (`MYSQL_OK` — Ruling: bật `allowPublicKeyRetrieval: true` cho MySQL 8.0 localhost `caching_sha256_password`). |
