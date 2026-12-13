@@ -6,11 +6,11 @@
 
 ## RESUME HEADER (Đọc 5 dòng này đầu tiên khi khôi phục sau gián đoạn)
 
-- **Active Checkpoint:** `CP2` (Máy chủ Express & Toàn bộ REST API `/api/*` + Bảo mật)
-- **Active Task:** `CP2 — Step 1`
+- **Active Checkpoint:** `CP3` (Khung Website EJS, CSS thuần Responsive 3 ngưỡng, Trang chủ Popup 1 phút Cookie & Giới thiệu/Liên hệ)
+- **Active Task:** `CP3 — Step 1`
 - **Status:** `IN_PROGRESS`
-- **Last Verified Step:** `CP1` hoàn tất — `npm run seed` thành công (`SEED_OK`), `npm test` PASS 4/4 (`cp1-db-auth.test.js`).
-- **Next Exact Action:** Chạy TDD cho `CP2`: viết `server/tests/cp2-api.test.js` (xác nhận FAIL), rồi viết `server/routes/api.js`, `server/routes/admin.js`, `server/server.js` và chạy PASS.
+- **Last Verified Step:** `CP2` hoàn tất — `npm test` PASS 8/8 (`cp1-db-auth.test.js` + `cp2-api.test.js`, xác nhận IDOR 401/403, Grade validation 400, Student-User sync & rollback 409).
+- **Next Exact Action:** Chạy TDD cho `CP3`: viết `server/tests/cp3-web-public.test.js` (xác nhận FAIL), rồi viết `routes/pages.js`, `views/partials/*`, `views/index.ejs`, `views/about.ejs`, `public/style.css`, `public/common.js`.
 - **Environment Notes:** Windows PowerShell 5.1; Node `v24.22.1`; npm `11.19.1`; MySQL 8.0 (`MySQL80`) đang chạy; Android Emulator (`Medium_Phone`, `Medium_Phone_API_37.0`); Expo SDK `58`.
 
 ### Giao thức khôi phục & cập nhật bắt buộc cho AI Agent
@@ -156,7 +156,7 @@
   - `GET /api/admin/comments`, `DELETE /api/admin/comments/:id`
   - `GET /api/admin/contacts`, `DELETE /api/admin/contacts/:id`
 
-- [ ] **Step 1: Viết test thất bại `server/tests/cp2-api.test.js`**
+- [x] **Step 1: Viết test thất bại `server/tests/cp2-api.test.js`**
   Khởi động `app` trên port ngẫu nhiên (`0`), dùng `fetch` kiểm tra đủ:
   1. Login `admin` (nhận `token` + cookie session) & login `HS001`; sai mật khẩu trả `401`.
   2. **Review Focus #1 (IDOR & Role):** Chưa đăng nhập gọi `/api/students/HS001` trả `401`; `HS001` gọi `GET /api/students/HS002`, `POST /api/students/HS002/comments`, và `GET /api/admin/overview` (cả Session lẫn Bearer JWT) đều trả `403`; `admin` gọi `/api/students/HS001` và `/api/students/HS002` đều trả `200` với dữ liệu khác nhau theo mã.
@@ -165,15 +165,15 @@
   5. **Review Focus #3 (Grades validation & upsert):** `tx_score = 11`, `final_score = -1`, `subject_name = 'Môn lạ'` trả `400`; gửi điểm hợp lệ 2 lần cùng `(student_code, semester, subject_name)` cập nhật đè sạch sẽ, trả `200`.
   6. **Review Focus #4 (Student-User sync & duplicate rollback):** `POST /api/admin/students` tạo `HS999` → đăng nhập được bằng `HS999` + mật khẩu mặc định `123456`; tạo trùng `HS999` trả `409`; `PUT /api/admin/students/HS999` đổi tên → `GET /api/me` của `HS999` thấy tên mới; `DELETE /api/admin/students/HS999` xóa sạch cả `users`, `grades`, `comments`.
   7. Admin cập nhật `PUT /api/admin/info` và xóa bình luận/liên hệ (`DELETE /api/admin/comments/:id`, `DELETE /api/admin/contacts/:id`).
-- [ ] **Step 2: Chạy test xác nhận FAIL**
+- [x] **Step 2: Chạy test xác nhận FAIL**
   Run: `cd server; npm test`
   Expected: FAIL (`Cannot find module '../server'`)
-- [ ] **Step 3: Viết `server/routes/api.js`, `server/routes/admin.js`, và `server/server.js`**
+- [x] **Step 3: Viết `server/routes/api.js`, `server/routes/admin.js`, và `server/server.js`**
   Cấu hình CORS (cho phép trình duyệt & Expo Go), `express.json()`, `express.urlencoded()`, `cookieParser()`, `express-session` (`session-file-store`, `httpOnly: true`, `sameSite: 'lax'`), `attachUser`, gắn `/api` và `/api/admin`. Mọi truy vấn SQL dùng prepared statements (`?`); mọi lỗi validation trả `400`/`409` kèm thông báo tiếng Việt rõ ràng.
-- [ ] **Step 4: Chạy test CP1 + CP2 xác nhận PASS 100%**
+- [x] **Step 4: Chạy test CP1 + CP2 xác nhận PASS 100%**
   Run: `cd server; npm test`
   Expected: Toàn bộ test PASS (và dọn sạch dữ liệu test `HS999` sau khi chạy).
-- [ ] **Step 5: Cập nhật `docs/PROGRESS_CHECKLIST.md`, `docs/CODE_MAP.md` và commit**
+- [x] **Step 5: Cập nhật `docs/PROGRESS_CHECKLIST.md`, `docs/CODE_MAP.md` và commit**
   `git add docs/ server/server.js server/routes/api.js server/routes/admin.js server/tests/cp2-api.test.js && git commit -m "feat(cp2): Express server and unified REST API with auth and IDOR protection"`
 
 ---
@@ -363,3 +363,4 @@
 | 2026-12-13 | Pre-CP0 | Chuyển 20 slide & `Yeu cau BTL.pdf` vào `ref/`; người dùng đã duyệt `docs/DESIGN.md`; lập xong kế hoạch triển khai trong `docs/PROGRESS_CHECKLIST.md` và khởi tạo `docs/CODE_MAP.md`. |
 | 2026-12-13 | CP0 | Hoàn tất: tạo nhánh `feat/school-grade-portal`, cài gói `server/`, kiểm chứng kết nối MySQL 8.0 (`MYSQL_OK` — Ruling: bật `allowPublicKeyRetrieval: true` cho MySQL 8.0 localhost `caching_sha256_password`). |
 | 2026-12-13 | CP1 | Hoàn tất: tạo 6 bảng MySQL (`database.sql`), `db.js`, `auth.js`, `seed.js`; `npm run seed` (`SEED_OK`), `npm test` PASS 4/4 (bao gồm cascade delete & TT22). |
+| 2026-12-13 | CP2 | Hoàn tất: `server.js`, `routes/api.js`, `routes/admin.js`; `npm test` PASS 8/8 (xác nhận Auth Session+JWT, chống IDOR 401/403, Grade validation & upsert, Student-User transaction sync). |
