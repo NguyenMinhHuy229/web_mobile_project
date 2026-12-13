@@ -62,4 +62,37 @@ router.get('/about', countPageView, async (req, res) => {
   }
 });
 
+// 3. Trang dang nhap (/login)
+router.get('/login', countPageView, (req, res) => {
+  if (req.user) {
+    return res.redirect(req.user.role === 'admin' ? '/admin' : `/student/${req.user.student_code}`);
+  }
+  return res.render('login', {
+    title: 'Đăng nhập — THPT Chu Văn An',
+    activePage: 'login',
+    user: null,
+  });
+});
+
+// 4. Trang hien thi noi dung theo ma hoc sinh (/student/:code) — co chong IDOR
+router.get('/student/:code', countPageView, (req, res) => {
+  if (!req.user) {
+    return res.redirect('/login');
+  }
+  const code = String(req.params.code || '').trim();
+  if (req.user.role !== 'admin' && req.user.student_code !== code) {
+    return res
+      .status(403)
+      .send(
+        `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>Không có quyền</title><link rel="stylesheet" href="/style.css"></head><body><div class="container section"><div class="card auth-card"><h2>403 — Không có quyền truy cập</h2><p class="text-muted">Bạn chỉ được phép xem bảng điểm của chính mình.</p><a class="btn btn-primary" href="/student/${encodeURIComponent(req.user.student_code)}">Về bảng điểm của tôi</a></div></div></body></html>`
+      );
+  }
+  return res.render('student', {
+    title: `Bảng điểm ${code} — THPT Chu Văn An`,
+    activePage: 'student',
+    user: req.user,
+    studentCode: code,
+  });
+});
+
 module.exports = { router, countPageView, loadSiteInfo };

@@ -6,11 +6,11 @@
 
 ## RESUME HEADER (Đọc 5 dòng này đầu tiên khi khôi phục sau gián đoạn)
 
-- **Active Checkpoint:** `CP4` (Trang Đăng nhập & Trang Bảng điểm theo mã `/student/:code` + Bình luận công khai)
-- **Active Task:** `CP4 — Step 1`
+- **Active Checkpoint:** `CP5` (Trang Quản trị `/admin` đầy đủ 3 mục điểm cộng)
+- **Active Task:** `CP5 — Step 1`
 - **Status:** `IN_PROGRESS`
-- **Last Verified Step:** `CP3` hoàn tất — `npm test` PASS 11/11 (xác nhận `/`, `/about`, `total_views` chỉ tăng trên trang HTML, CSS 1200px/800px, popup 60000ms + `hide_promo_popup`).
-- **Next Exact Action:** Chạy TDD cho `CP4`: viết `server/tests/cp4-web-student.test.js` (xác nhận FAIL), rồi viết `login.ejs`, `login.js`, `student.ejs`, `student.js` và cập nhật `routes/pages.js`.
+- **Last Verified Step:** `CP4` hoàn tất — `npm test` PASS 14/14 (xác nhận `/login`, `/student/:code` chặn IDOR 403 trên HTML, `escapeHtml` chống XSS).
+- **Next Exact Action:** Chạy TDD cho `CP5`: viết `server/tests/cp5-web-admin.test.js` (xác nhận FAIL), rồi viết `admin.ejs`, `admin.js`, cập nhật `routes/pages.js` và chạy PASS.
 - **Environment Notes:** Windows PowerShell 5.1; Node `v24.22.1`; npm `11.19.1`; MySQL 8.0 (`MySQL80`) đang chạy; Android Emulator (`Medium_Phone`, `Medium_Phone_API_37.0`); Expo SDK `58`.
 
 ### Giao thức khôi phục & cập nhật bắt buộc cho AI Agent
@@ -237,27 +237,27 @@
   - `GET /login`: giao diện đăng nhập (`username`, `password`) + ghi chú tài khoản demo để giảng viên tiện chấm.
   - `GET /student/:code`: nếu chưa đăng nhập → chuyển hướng `/login`; nếu `user` mở mã khác mã mình → trả `403` (giao diện thông báo không có quyền, kèm nút về bảng điểm của mình); nếu hợp lệ → render `student.ejs` truyền `studentCode`, `user`.
 
-- [ ] **Step 1: Viết test thất bại `server/tests/cp4-web-student.test.js`**
+- [x] **Step 1: Viết test thất bại `server/tests/cp4-web-student.test.js`**
   Kiểm tra:
   - `GET /login` trả `200` chứa `#login-form`.
   - Chưa đăng nhập vào `GET /student/HS001` chuyển hướng `302` về `/login`.
   - Đăng nhập `HS001` bằng cookie session: `GET /student/HS001` trả `200` chứa `#grade-table` và `#comment-form` (đủ 4 trường tên, email, rating 1–5, nội dung); `GET /student/HS002` trả `403`.
   - Đăng nhập `admin`: mở cả `GET /student/HS001` và `GET /student/HS002` đều trả `200`.
   - **Review Focus #2 (XSS escape):** Kiểm tra hàm `escapeHtml` trong `common.js` (và kiểm tra render bình luận có chứa `<script>alert(1)</script>` không để lọt thẻ `<script>` thô).
-- [ ] **Step 2: Chạy test xác nhận FAIL**
+- [x] **Step 2: Chạy test xác nhận FAIL**
   Run: `cd server; npm test`
   Expected: FAIL
-- [ ] **Step 3: Viết `login.ejs`, `login.js`, `student.ejs`, `student.js` và cập nhật `routes/pages.js`**
+- [x] **Step 3: Viết `login.ejs`, `login.js`, `student.ejs`, `student.js` và cập nhật `routes/pages.js`**
   - `login.js`: submit `POST /api/login`, nếu `admin` chuyển `/admin`, nếu `user` chuyển `/student/${user.student_code}`.
   - `student.ejs` + `student.js`:
     - Bố cục 2 cột song song trên `> 1200px` (bảng điểm trái 65%, hồ sơ & bình luận phải 35%), đổi sang 2 hàng ở `800–1200px` và 1 cột + `.table-scroll` ở `< 800px`.
     - Bộ lọc `HK1` / `HK2` / `Cả năm`, hiển thị đầy đủ 3 cột điểm (`TX`, `GK`, `CK`), `ĐTB môn`, `ĐTB học kỳ`, `Xếp loại`, nhận xét GVCN.
     - Nếu là `admin`, có nút quay lại `/admin` và dropdown chuyển nhanh giữa các mã học sinh (`HS001`, `HS002`, `HS003`…).
     - Khung **Phản hồi / Phúc khảo & Đánh giá** đủ 4 trường (tên, email, chấm 1–5 sao, nội dung), gửi qua `POST /api/students/:code/comments`, render ngay danh sách bình luận công khai đã `escapeHtml`.
-- [ ] **Step 4: Chạy toàn bộ test xác nhận PASS**
+- [x] **Step 4: Chạy toàn bộ test xác nhận PASS**
   Run: `cd server; npm test`
   Expected: Toàn bộ test CP1 → CP4 PASS.
-- [ ] **Step 5: Cập nhật `docs/PROGRESS_CHECKLIST.md`, `docs/CODE_MAP.md` và commit**
+- [x] **Step 5: Cập nhật `docs/PROGRESS_CHECKLIST.md`, `docs/CODE_MAP.md` và commit**
   `git add docs/ server/ && git commit -m "feat(cp4): login page and dynamic student grade detail page with public comments/ratings"`
 
 ---
@@ -365,3 +365,4 @@
 | 2026-12-13 | CP1 | Hoàn tất: tạo 6 bảng MySQL (`database.sql`), `db.js`, `auth.js`, `seed.js`; `npm run seed` (`SEED_OK`), `npm test` PASS 4/4 (bao gồm cascade delete & TT22). |
 | 2026-12-13 | CP2 | Hoàn tất: `server.js`, `routes/api.js`, `routes/admin.js`; `npm test` PASS 8/8 (xác nhận Auth Session+JWT, chống IDOR 401/403, Grade validation & upsert, Student-User transaction sync). |
 | 2026-12-13 | CP3 | Hoàn tất: EJS partials + `index.ejs` (popup 60s cookie) + `about.ejs` (liên hệ) + `style.css` (3 ngưỡng 800px/1200px) + `common.js` + đếm view ở `routes/pages.js`; `npm test` PASS 11/11. |
+| 2026-12-13 | CP4 | Hoàn tất: `login.ejs`/`login.js`, `student.ejs`/`student.js` (bảng điểm theo mã + bộ lọc kỳ + bình luận công khai + `escapeHtml`), chặn IDOR trên `/student/:code`; `npm test` PASS 14/14. |

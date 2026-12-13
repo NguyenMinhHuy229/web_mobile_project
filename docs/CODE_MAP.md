@@ -44,7 +44,7 @@
 | **CP1** | ✅ Đã xong | `server/database.sql`, `server/db.js`, `server/auth.js`, `server/seed.js`, `server/tests/cp1-db-auth.test.js` | CSDL 6 bảng, kết nối, xác thực & dữ liệu mẫu (4/4 test PASS) |
 | **CP2** | ✅ Đã xong | `server/server.js`, `server/routes/api.js`, `server/routes/admin.js`, `server/tests/cp2-api.test.js` | Máy chủ Express + toàn bộ REST API thống nhất (8/8 test PASS) |
 | **CP3** | ✅ Đã xong | `server/routes/pages.js`, `server/views/partials/*`, `server/views/index.ejs`, `server/views/about.ejs`, `server/public/style.css`, `server/public/common.js`, `server/tests/cp3-web-public.test.js` | Khung EJS, CSS 3 ngưỡng, Trang chủ + Popup Cookie, Giới thiệu/Liên hệ (11/11 test PASS) |
-| **CP4** | ⬜ Chờ chạy | `server/views/login.ejs`, `server/views/student.ejs`, `server/public/login.js`, `server/public/student.js`, `server/tests/cp4-web-student.test.js` | Trang Đăng nhập & Trang Bảng điểm theo mã + Bình luận |
+| **CP4** | ✅ Đã xong | `server/views/login.ejs`, `server/views/student.ejs`, `server/public/login.js`, `server/public/student.js`, `server/tests/cp4-web-student.test.js` | Trang Đăng nhập & Trang Bảng điểm theo mã + Bình luận (14/14 test PASS) |
 | **CP5** | ⬜ Chờ chạy | `server/views/admin.ejs`, `server/public/admin.js`, `server/tests/cp5-web-admin.test.js` | Trang Quản trị đầy đủ 3 mục điểm cộng |
 | **CP6** | ⬜ Chờ chạy | `mobile/package.json`, `mobile/app.json`, `mobile/App.js`, `mobile/api.js`, `mobile/screens/HomeScreen.js`, `mobile/screens/LoginScreen.js`, `mobile/screens/StudentScreen.js`, `mobile/screens/ContactScreen.js` | Mobile App React Native (Expo Go SDK 58) |
 | **CP7** | ⬜ Chờ chạy | `README.md`, `docs/PROGRESS_CHECKLIST.md`, `docs/CODE_MAP.md` | Kiểm thử tích hợp, rà soát 100% Rubric & hướng dẫn demo |
