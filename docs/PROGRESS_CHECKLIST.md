@@ -6,11 +6,11 @@
 
 ## RESUME HEADER (Đọc 5 dòng này đầu tiên khi khôi phục sau gián đoạn)
 
-- **Active Checkpoint:** `CP6` (Mobile App React Native Expo Go SDK 58 — 6 file code gọn & đủ 4 màn hình)
-- **Active Task:** `CP6 — Step 1`
+- **Active Checkpoint:** `CP7` (Kiểm thử tích hợp End-to-End, rà soát 100% Rubric, `README.md` & Final Review)
+- **Active Task:** `CP7 — Step 1`
 - **Status:** `IN_PROGRESS`
-- **Last Verified Step:** `CP5` hoàn tất — `npm test` PASS 15/15 (`--test-concurrency=1`, đầy đủ 5 trang Web EJS + bảo mật + quản trị 3 mục điểm cộng).
-- **Next Exact Action:** Khởi tạo `mobile/` bằng Expo SDK mới nhất (`58`), cài các gói slide AC3040 (`@react-navigation/native`, `@react-navigation/bottom-tabs`, `react-native-screens`, `react-native-safe-area-context`, `expo-secure-store`, `@react-native-async-storage/async-storage`), viết 6 file code (`App.js`, `api.js`, 4 `screens/*.js`) và kiểm chứng bundle Android.
+- **Last Verified Step:** `CP6` hoàn tất — Expo SDK 58 (`~58.1.3`), 6 file code gọn (`App.js`, `api.js`, 4 `screens/*.js`), `npx expo export --platform android` PASS (`Android Bundled index.js (856 modules)`).
+- **Next Exact Action:** Chạy kiểm thử toàn bộ `server/npm test`, kiểm tra rà soát chống phạt `-10`, viết `README.md`, chạy reviewer độc lập soát toàn bộ nhánh và cập nhật hoàn tất.
 - **Environment Notes:** Windows PowerShell 5.1; Node `v24.22.1`; npm `11.19.1`; MySQL 8.0 (`MySQL80`) đang chạy; Android Emulator (`Medium_Phone`, `Medium_Phone_API_37.0`); Expo SDK `58`.
 
 ### Giao thức khôi phục & cập nhật bắt buộc cho AI Agent
@@ -316,22 +316,22 @@
   - `saveToken` / `getSavedToken` / `clearToken`: dùng `expo-secure-store` (đúng Slide 19 bài `11. Networking.pptx`).
   - `apiRequest(path, options)`: tự đọc `serverUrl` + `token`, gắn header `Authorization: Bearer <token>`, parse JSON và ném lỗi tiếng Việt gọn nếu mạng/API lỗi.
 
-- [ ] **Step 1: Khởi tạo dự án Expo SDK 58 và cài đúng thư viện có trong slide AC3040**
+- [x] **Step 1: Khởi tạo dự án Expo SDK 58 và cài đúng thư viện có trong slide AC3040**
   Run: `npx create-expo-app@latest mobile --template blank --no-install` (hoặc cài trực tiếp), sau đó trong `mobile/`: `npm install` và `npx expo install @react-navigation/native @react-navigation/bottom-tabs react-native-screens react-native-safe-area-context expo-secure-store @react-native-async-storage/async-storage`.
   Kiểm tra `mobile/package.json` xác nhận **không** cài bất kỳ UI component library ngoài nào.
-- [ ] **Step 2: Viết `mobile/api.js`**
+- [x] **Step 2: Viết `mobile/api.js`**
   Cài đặt lưu/đọc `serverUrl` bằng `AsyncStorage`, lưu/đọc/xóa JWT bằng `expo-secure-store`, và hàm `apiRequest`.
-- [ ] **Step 3: Viết 4 màn hình trong `mobile/screens/` (100% Core Components + `StyleSheet` đồng bộ bảng màu `#0F4C5C` / `#F8FAFC` / `#D97706`)**
+- [x] **Step 3: Viết 4 màn hình trong `mobile/screens/` (100% Core Components + `StyleSheet` đồng bộ bảng màu `#0F4C5C` / `#F8FAFC` / `#D97706`)**
   - `HomeScreen.js`: Tải `GET /api/info`, hiển thị giới thiệu trường & trạng thái tài khoản; nếu `user` có nút mở ngay bảng điểm của mình; nếu `admin` tải `GET /api/admin/students` để bấm chọn mở bảng điểm của từng mã học sinh (`HS001`, `HS002`, `HS003`…); có khung cấu hình & kiểm tra kết nối `Server URL` (lưu `AsyncStorage`).
   - `LoginScreen.js`: Nếu chưa đăng nhập → form `username`/`password` gọi `POST /api/login`, lưu JWT vào `expo-secure-store`; nếu đã đăng nhập → hiện thông tin tài khoản, vai trò (`Quản trị viên` / `Học sinh`) và nút **Đăng xuất** gọi `POST /api/logout` + xóa token.
   - `StudentScreen.js`: Gọi `GET /api/students/:code` (nếu chưa đăng nhập hiện nút chuyển sang tab Đăng nhập; nếu `admin` có thanh chọn nhanh mã học sinh ở đầu màn hình); chuyển tab `HK1` / `HK2` / `Cả năm`; hiển thị bảng điểm 3 cột + ĐTB + xếp loại; hiển thị danh sách bình luận/đánh giá công khai và **form gửi bình luận + chọn 1–5 sao** gọi `POST /api/students/:code/comments`, gửi xong tự tải lại danh sách mới.
   - `ContactScreen.js`: Tải thông tin trường từ `GET /api/info` + form gửi ý kiến liên hệ (`sender_name`, `email`, `message`) gọi `POST /api/contacts`.
-- [ ] **Step 4: Viết `mobile/App.js`**
+- [x] **Step 4: Viết `mobile/App.js`**
   Quản lý state `{ user, selectedCode }` gọn gàng, tự khôi phục phiên từ `expo-secure-store` + `GET /api/me` lúc mở app, và điều hướng 4 tab (`Trang chủ`, `Bảng điểm`, `Liên hệ`, `Tài khoản`) bằng `@react-navigation/bottom-tabs`.
-- [ ] **Step 5: Kiểm chứng bundle/cú pháp Mobile App**
+- [x] **Step 5: Kiểm chứng bundle/cú pháp Mobile App**
   Run: `cd mobile; npx expo export --platform android --output-dir .expo-check` (sau đó xóa thư mục `.expo-check` tạm).
   Expected: Export bundle thành công không có lỗi syntax/import/Metro trên Node v24.
-- [ ] **Step 6: Cập nhật `docs/PROGRESS_CHECKLIST.md`, `docs/CODE_MAP.md` và commit**
+- [x] **Step 6: Cập nhật `docs/PROGRESS_CHECKLIST.md`, `docs/CODE_MAP.md` và commit**
   `git add docs/ mobile/ && git commit -m "feat(cp6): React Native Expo SDK 58 mobile app with 4 rubric screens and REST API integration"`
 
 ---
@@ -367,3 +367,4 @@
 | 2026-12-13 | CP3 | Hoàn tất: EJS partials + `index.ejs` (popup 60s cookie) + `about.ejs` (liên hệ) + `style.css` (3 ngưỡng 800px/1200px) + `common.js` + đếm view ở `routes/pages.js`; `npm test` PASS 11/11. |
 | 2026-12-13 | CP4 | Hoàn tất: `login.ejs`/`login.js`, `student.ejs`/`student.js` (bảng điểm theo mã + bộ lọc kỳ + bình luận công khai + `escapeHtml`), chặn IDOR trên `/student/:code`; `npm test` PASS 14/14. |
 | 2026-12-13 | CP5 | Hoàn tất: `admin.ejs`/`admin.js` + `/admin` route (tổng view, CRUD HS & điểm, sửa nội dung trang, xóa bình luận & liên hệ); Ruling: thêm `--test-concurrency=1` vào `server/package.json` để tránh race condition giữa các file test trên bộ đếm `total_views` dùng chung; `npm test` PASS 15/15. |
+| 2026-12-13 | CP6 | Hoàn tất: Mobile App Expo SDK 58 (`mobile/App.js`, `mobile/api.js`, 4 `mobile/screens/*.js`), lưu JWT bằng `expo-secure-store` và Server URL bằng `AsyncStorage`; `npx expo export --platform android` PASS (856 modules). |
