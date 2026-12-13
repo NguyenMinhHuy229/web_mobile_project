@@ -1,5 +1,5 @@
 const express = require('express');
-const { pool } = require('../db');
+const { pool, FIXED_SUBJECTS } = require('../db');
 
 const router = express.Router();
 
@@ -92,6 +92,26 @@ router.get('/student/:code', countPageView, (req, res) => {
     activePage: 'student',
     user: req.user,
     studentCode: code,
+  });
+});
+
+// 5. Trang quan tri (/admin) — chi tai khoan admin duoc truy cap
+router.get('/admin', countPageView, (req, res) => {
+  if (!req.user) {
+    return res.redirect('/login');
+  }
+  if (req.user.role !== 'admin') {
+    return res
+      .status(403)
+      .send(
+        '<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>Không có quyền</title><link rel="stylesheet" href="/style.css"></head><body><div class="container section"><div class="card auth-card"><h2>403 — Khu vực chỉ dành cho Quản trị viên</h2><p class="text-muted">Tài khoản học sinh không được phép truy cập Trang quản trị.</p><a class="btn btn-primary" href="/">Về Trang chủ</a></div></div></body></html>'
+      );
+  }
+  return res.render('admin', {
+    title: 'Trang Quản Trị — THPT Chu Văn An',
+    activePage: 'admin',
+    user: req.user,
+    subjects: FIXED_SUBJECTS,
   });
 });
 

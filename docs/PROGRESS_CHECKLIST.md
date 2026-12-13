@@ -6,11 +6,11 @@
 
 ## RESUME HEADER (Đọc 5 dòng này đầu tiên khi khôi phục sau gián đoạn)
 
-- **Active Checkpoint:** `CP5` (Trang Quản trị `/admin` đầy đủ 3 mục điểm cộng)
-- **Active Task:** `CP5 — Step 1`
+- **Active Checkpoint:** `CP6` (Mobile App React Native Expo Go SDK 58 — 6 file code gọn & đủ 4 màn hình)
+- **Active Task:** `CP6 — Step 1`
 - **Status:** `IN_PROGRESS`
-- **Last Verified Step:** `CP4` hoàn tất — `npm test` PASS 14/14 (xác nhận `/login`, `/student/:code` chặn IDOR 403 trên HTML, `escapeHtml` chống XSS).
-- **Next Exact Action:** Chạy TDD cho `CP5`: viết `server/tests/cp5-web-admin.test.js` (xác nhận FAIL), rồi viết `admin.ejs`, `admin.js`, cập nhật `routes/pages.js` và chạy PASS.
+- **Last Verified Step:** `CP5` hoàn tất — `npm test` PASS 15/15 (`--test-concurrency=1`, đầy đủ 5 trang Web EJS + bảo mật + quản trị 3 mục điểm cộng).
+- **Next Exact Action:** Khởi tạo `mobile/` bằng Expo SDK mới nhất (`58`), cài các gói slide AC3040 (`@react-navigation/native`, `@react-navigation/bottom-tabs`, `react-native-screens`, `react-native-safe-area-context`, `expo-secure-store`, `@react-native-async-storage/async-storage`), viết 6 file code (`App.js`, `api.js`, 4 `screens/*.js`) và kiểm chứng bundle Android.
 - **Environment Notes:** Windows PowerShell 5.1; Node `v24.22.1`; npm `11.19.1`; MySQL 8.0 (`MySQL80`) đang chạy; Android Emulator (`Medium_Phone`, `Medium_Phone_API_37.0`); Expo SDK `58`.
 
 ### Giao thức khôi phục & cập nhật bắt buộc cho AI Agent
@@ -279,20 +279,20 @@
   3. **Bình luận & Đánh giá:** Bảng toàn bộ bình luận (mã HS, người gửi, email, số sao, nội dung đã escape XSS, thời gian) + nút **Xóa**.
   4. **Ý kiến liên hệ:** Bảng tin nhắn từ form liên hệ + nút **Xóa**.
 
-- [ ] **Step 1: Viết test thất bại `server/tests/cp5-web-admin.test.js`**
+- [x] **Step 1: Viết test thất bại `server/tests/cp5-web-admin.test.js`**
   Kiểm tra:
   - Chưa đăng nhập vào `GET /admin` trả `302 /login`.
   - Đăng nhập `user` (`HS001`) vào `GET /admin` trả `403`.
   - Đăng nhập `admin` vào `GET /admin` trả `200`, chứa các khu vực `#stat-views`, `#students-section`, `#grades-section`, `#content-section`, `#comments-section`, `#contacts-section`.
-- [ ] **Step 2: Chạy test xác nhận FAIL**
+- [x] **Step 2: Chạy test xác nhận FAIL**
   Run: `cd server; npm test`
   Expected: FAIL
-- [ ] **Step 3: Viết `server/views/admin.ejs`, `server/public/admin.js` và cập nhật `routes/pages.js`**
+- [x] **Step 3: Viết `server/views/admin.ejs`, `server/public/admin.js` và cập nhật `routes/pages.js`**
   Đảm bảo mọi chuỗi dữ liệu người dùng (bình luận, liên hệ, tên học sinh) đều qua `App.escapeHtml`, có xác nhận trước khi xóa, và thông báo toast mượt sau mỗi thao tác.
-- [ ] **Step 4: Chạy toàn bộ test xác nhận PASS**
+- [x] **Step 4: Chạy toàn bộ test xác nhận PASS**
   Run: `cd server; npm test`
   Expected: Toàn bộ test CP1 → CP5 PASS.
-- [ ] **Step 5: Cập nhật `docs/PROGRESS_CHECKLIST.md`, `docs/CODE_MAP.md` và commit**
+- [x] **Step 5: Cập nhật `docs/PROGRESS_CHECKLIST.md`, `docs/CODE_MAP.md` và commit**
   `git add docs/ server/ && git commit -m "feat(cp5): admin dashboard with views, student/grade CRUD, content editor, and comment moderation"`
 
 ---
@@ -366,3 +366,4 @@
 | 2026-12-13 | CP2 | Hoàn tất: `server.js`, `routes/api.js`, `routes/admin.js`; `npm test` PASS 8/8 (xác nhận Auth Session+JWT, chống IDOR 401/403, Grade validation & upsert, Student-User transaction sync). |
 | 2026-12-13 | CP3 | Hoàn tất: EJS partials + `index.ejs` (popup 60s cookie) + `about.ejs` (liên hệ) + `style.css` (3 ngưỡng 800px/1200px) + `common.js` + đếm view ở `routes/pages.js`; `npm test` PASS 11/11. |
 | 2026-12-13 | CP4 | Hoàn tất: `login.ejs`/`login.js`, `student.ejs`/`student.js` (bảng điểm theo mã + bộ lọc kỳ + bình luận công khai + `escapeHtml`), chặn IDOR trên `/student/:code`; `npm test` PASS 14/14. |
+| 2026-12-13 | CP5 | Hoàn tất: `admin.ejs`/`admin.js` + `/admin` route (tổng view, CRUD HS & điểm, sửa nội dung trang, xóa bình luận & liên hệ); Ruling: thêm `--test-concurrency=1` vào `server/package.json` để tránh race condition giữa các file test trên bộ đếm `total_views` dùng chung; `npm test` PASS 15/15. |
