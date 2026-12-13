@@ -8,10 +8,16 @@ const FileStore = require('session-file-store')(session);
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 const { attachUser } = require('./auth');
+const { router: pageRoutes } = require('./routes/pages');
 const apiRoutes = require('./routes/api');
 const adminRoutes = require('./routes/admin');
 
 const app = express();
+
+// Cau hinh EJS view engine va thu muc tai nguyen tinh (CSS, JS)
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
+app.use(express.static(path.join(__dirname, 'public')));
 
 // 1. CORS cho phep Mobile App (Expo Go) va trinh duyet goi API
 app.use(
@@ -47,9 +53,10 @@ app.use(
 // 4. Gan req.user tu Session (Web) hoac Bearer JWT (Mobile)
 app.use(attachUser);
 
-// 5. Dang ky REST API dung chung cho Website & Mobile App
+// 5. Dang ky REST API va cac trang Website (EJS)
 app.use('/api/admin', adminRoutes);
 app.use('/api', apiRoutes);
+app.use('/', pageRoutes);
 
 // 6. Chi mo cong HTTP khi chay truc tiep (node server.js), khong mo khi chay unit test
 if (require.main === module) {

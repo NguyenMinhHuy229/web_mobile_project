@@ -6,11 +6,11 @@
 
 ## RESUME HEADER (Đọc 5 dòng này đầu tiên khi khôi phục sau gián đoạn)
 
-- **Active Checkpoint:** `CP3` (Khung Website EJS, CSS thuần Responsive 3 ngưỡng, Trang chủ Popup 1 phút Cookie & Giới thiệu/Liên hệ)
-- **Active Task:** `CP3 — Step 1`
+- **Active Checkpoint:** `CP4` (Trang Đăng nhập & Trang Bảng điểm theo mã `/student/:code` + Bình luận công khai)
+- **Active Task:** `CP4 — Step 1`
 - **Status:** `IN_PROGRESS`
-- **Last Verified Step:** `CP2` hoàn tất — `npm test` PASS 8/8 (`cp1-db-auth.test.js` + `cp2-api.test.js`, xác nhận IDOR 401/403, Grade validation 400, Student-User sync & rollback 409).
-- **Next Exact Action:** Chạy TDD cho `CP3`: viết `server/tests/cp3-web-public.test.js` (xác nhận FAIL), rồi viết `routes/pages.js`, `views/partials/*`, `views/index.ejs`, `views/about.ejs`, `public/style.css`, `public/common.js`.
+- **Last Verified Step:** `CP3` hoàn tất — `npm test` PASS 11/11 (xác nhận `/`, `/about`, `total_views` chỉ tăng trên trang HTML, CSS 1200px/800px, popup 60000ms + `hide_promo_popup`).
+- **Next Exact Action:** Chạy TDD cho `CP4`: viết `server/tests/cp4-web-student.test.js` (xác nhận FAIL), rồi viết `login.ejs`, `login.js`, `student.ejs`, `student.js` và cập nhật `routes/pages.js`.
 - **Environment Notes:** Windows PowerShell 5.1; Node `v24.22.1`; npm `11.19.1`; MySQL 8.0 (`MySQL80`) đang chạy; Android Emulator (`Medium_Phone`, `Medium_Phone_API_37.0`); Expo SDK `58`.
 
 ### Giao thức khôi phục & cập nhật bắt buộc cho AI Agent
@@ -199,23 +199,23 @@
   - `server/public/common.js`: cung cấp trên `window.App`: `{ escapeHtml, showToast, setCookie, getCookie, apiFetch }` dùng chung cho `login.js`, `student.js`, `admin.js`.
   - `server/public/style.css`: bộ CSS thuần duy nhất (tông màu xanh cổ vịt đậm `#0F4C5C`, nền sáng `#F8FAFC`, nhấn cam hổ phách `#D97706`), có rõ 3 ngưỡng `@media (max-width: 1200px)` và `@media (max-width: 800px)` với comment tiếng Việt theo từng mục.
 
-- [ ] **Step 1: Viết test thất bại `server/tests/cp3-web-public.test.js`**
+- [x] **Step 1: Viết test thất bại `server/tests/cp3-web-public.test.js`**
   Kiểm tra:
   - `GET /` trả `200`, chứa tiêu đề trường, phần tử `#promo-popup` (có nút đóng gọi cookie), link `/style.css` và `/common.js`, không chứa CDN ngoài (Bootstrap/Tailwind/jQuery).
   - `GET /about` trả `200`, chứa nội dung từ `site_info` và `#contact-form` đủ 3 ô (`sender_name`, `email`, `message`).
   - **Review Focus #5 (Page view counter):** Kiểm tra `total_views` tăng đúng `+1` khi gọi `GET /` và `+1` khi gọi `GET /about`, nhưng **không tăng** khi gọi `GET /api/info`, `GET /style.css`, `GET /common.js`.
   - Kiểm tra `server/public/style.css` chứa cả `@media (max-width: 1200px)` và `@media (max-width: 800px)`.
   - Kiểm tra `server/public/common.js` chứa thời gian `60000` (1 phút) và cookie `hide_promo_popup`.
-- [ ] **Step 2: Chạy test xác nhận FAIL**
+- [x] **Step 2: Chạy test xác nhận FAIL**
   Run: `cd server; npm test`
   Expected: FAIL (`404` cho `GET /` và `GET /about`)
-- [ ] **Step 3: Viết `routes/pages.js`, `partials/header.ejs`, `partials/footer.ejs`, `index.ejs`, `about.ejs`, `public/style.css`, `public/common.js` và gắn vào `server.js`**
+- [x] **Step 3: Viết `routes/pages.js`, `partials/header.ejs`, `partials/footer.ejs`, `index.ejs`, `about.ejs`, `public/style.css`, `public/common.js` và gắn vào `server.js`**
   - Trong `index.ejs`: Hero giới thiệu trường (đọc `home_intro` từ DB), lưới thống kê 4 thẻ (đổi 4 cột → 2 cột ở `<=1200px` → 1 cột ở `<=800px`), hướng dẫn vai trò, và khung `#promo-popup` quảng cáo *Bộ Đồng phục & Sổ tay ôn thi năm học mới* (minh họa SVG tự vẽ).
   - Trong `common.js`: Menu hamburger cho `< 800px`, nút đăng xuất gọi `POST /api/logout`, logic popup hẹn `setTimeout(..., 60000)` khi `getCookie('hide_promo_popup') !== 'true'` và ghi `hide_promo_popup=true; max-age=604800; path=/; SameSite=Lax` khi bấm nút đóng; xử lý submit `#contact-form` gọi `POST /api/contacts` kèm toast UI mượt (không dùng `alert()`).
-- [ ] **Step 4: Chạy toàn bộ test xác nhận PASS**
+- [x] **Step 4: Chạy toàn bộ test xác nhận PASS**
   Run: `cd server; npm test`
   Expected: Toàn bộ test CP1 + CP2 + CP3 PASS.
-- [ ] **Step 5: Cập nhật `docs/PROGRESS_CHECKLIST.md`, `docs/CODE_MAP.md` và commit**
+- [x] **Step 5: Cập nhật `docs/PROGRESS_CHECKLIST.md`, `docs/CODE_MAP.md` và commit**
   `git add docs/ server/ && git commit -m "feat(cp3): EJS layout, responsive CSS (800/1200px), home popup cookie, and about/contact page"`
 
 ---
@@ -364,3 +364,4 @@
 | 2026-12-13 | CP0 | Hoàn tất: tạo nhánh `feat/school-grade-portal`, cài gói `server/`, kiểm chứng kết nối MySQL 8.0 (`MYSQL_OK` — Ruling: bật `allowPublicKeyRetrieval: true` cho MySQL 8.0 localhost `caching_sha256_password`). |
 | 2026-12-13 | CP1 | Hoàn tất: tạo 6 bảng MySQL (`database.sql`), `db.js`, `auth.js`, `seed.js`; `npm run seed` (`SEED_OK`), `npm test` PASS 4/4 (bao gồm cascade delete & TT22). |
 | 2026-12-13 | CP2 | Hoàn tất: `server.js`, `routes/api.js`, `routes/admin.js`; `npm test` PASS 8/8 (xác nhận Auth Session+JWT, chống IDOR 401/403, Grade validation & upsert, Student-User transaction sync). |
+| 2026-12-13 | CP3 | Hoàn tất: EJS partials + `index.ejs` (popup 60s cookie) + `about.ejs` (liên hệ) + `style.css` (3 ngưỡng 800px/1200px) + `common.js` + đếm view ở `routes/pages.js`; `npm test` PASS 11/11. |
