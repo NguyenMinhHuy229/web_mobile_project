@@ -27,9 +27,13 @@ app.use(
   })
 );
 
-// 2. Doc du lieu JSON, form va cookie
+// 2. Doc du lieu JSON, form va cookie (dam bao req.body luon la object tren Express 5)
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
+app.use((req, res, next) => {
+  if (!req.body || typeof req.body !== 'object') req.body = {};
+  return next();
+});
 app.use(cookieParser());
 
 // 3. Quan ly phien dang nhap bang express-session + session-file-store (Slide 56 bai 05)

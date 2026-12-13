@@ -34,25 +34,42 @@ export default function StudentScreen({ navigation, user, selectedCode, onSelect
   const activeCode = user ? (user.role === 'admin' ? selectedCode || 'HS001' : user.student_code) : null;
 
   useEffect(() => {
-    if (user && !authorName) {
-      setAuthorName(user.full_name || '');
-    }
-  }, [user]);
+    setAuthorName(user ? user.full_name || '' : '');
+    setAuthorEmail('');
+  }, [user?.username, user?.full_name]);
 
   async function loadStudent() {
-    if (!user || !activeCode) {
+    if (!user) {
       setData(null);
+      setAdminStudents([]);
       return;
     }
     setLoading(true);
     try {
-      const res = await apiRequest(`/api/students/${encodeURIComponent(activeCode)}`);
-      setData(res);
+      let targetCode = activeCode;
 
+      // Neu la admin: tai danh sach hoc sinh truoc de chon fallback neu ma mac dinh HS001 da bi xoa
       if (user.role === 'admin') {
         const listRes = await apiRequest('/api/admin/students');
-        setAdminStudents(listRes.students || []);
+        const list = listRes.students || [];
+        setAdminStudents(list);
+        if (list.length === 0) {
+          setData(null);
+          return;
+        }
+        if (!list.some((s) => s.student_code === targetCode)) {
+          targetCode = list[0].student_code;
+          onSelectStudent(targetCode);
+        }
       }
+
+      if (!targetCode) {
+        setData(null);
+        return;
+      }
+
+      const res = await apiRequest(`/api/students/${encodeURIComponent(targetCode)}`);
+      setData(res);
     } catch (err) {
       Alert.alert('Lỗi tải bảng điểm', err.message);
     } finally {

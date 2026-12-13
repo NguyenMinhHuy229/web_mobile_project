@@ -6,11 +6,11 @@
 
 ## RESUME HEADER (Đọc 5 dòng này đầu tiên khi khôi phục sau gián đoạn)
 
-- **Active Checkpoint:** `CP7` (Kiểm thử tích hợp End-to-End, rà soát 100% Rubric, `README.md` & Final Review)
-- **Active Task:** `CP7 — Step 1`
-- **Status:** `IN_PROGRESS`
-- **Last Verified Step:** `CP6` hoàn tất — Expo SDK 58 (`~58.1.3`), 6 file code gọn (`App.js`, `api.js`, 4 `screens/*.js`), `npx expo export --platform android` PASS (`Android Bundled index.js (856 modules)`).
-- **Next Exact Action:** Chạy kiểm thử toàn bộ `server/npm test`, kiểm tra rà soát chống phạt `-10`, viết `README.md`, chạy reviewer độc lập soát toàn bộ nhánh và cập nhật hoàn tất.
+- **Active Checkpoint:** `CP7` — **HOÀN TẤT TOÀN BỘ DỰ ÁN (`CP0 → CP7`)**
+- **Active Task:** `COMPLETED`
+- **Status:** `COMPLETED`
+- **Last Verified Step:** `CP7` hoàn tất — 16/16 test server PASS (`npm test`), Mobile Android Metro bundle PASS (`856 modules`), rà soát 0 lỗi phạt `-10`, hoàn tất 1 lượt reviewer độc lập và đã sửa dứt điểm 4/4 lỗi Important (RED → GREEN).
+- **Next Exact Action:** Người dùng review và chạy thử Website (`cd server && npm start`) + Mobile App (`cd mobile && npx expo start`), rồi merge nhánh `feat/school-grade-portal` về `main` khi hài lòng.
 - **Environment Notes:** Windows PowerShell 5.1; Node `v24.22.1`; npm `11.19.1`; MySQL 8.0 (`MySQL80`) đang chạy; Android Emulator (`Medium_Phone`, `Medium_Phone_API_37.0`); Expo SDK `58`.
 
 ### Giao thức khôi phục & cập nhật bắt buộc cho AI Agent
@@ -343,15 +343,15 @@
 - Create: `README.md` (hướng dẫn cài đặt, chạy Web, chạy Mobile trên Emulator & điện thoại thật, danh sách tài khoản demo, kịch bản demo từng mục rubric)
 - Modify: `docs/PROGRESS_CHECKLIST.md`, `docs/CODE_MAP.md`
 
-- [ ] **Step 1: Chạy lại toàn bộ test backend & web (`npm test`)**
+- [x] **Step 1: Chạy lại toàn bộ test backend & web (`npm test`)**
   Run: `cd server; npm test`
   Expected: 100% PASS, 0 failures.
-- [ ] **Step 2: Kiểm tra trực tiếp Website trên server thật (hoặc headless/browser check)**
+- [x] **Step 2: Kiểm tra trực tiếp Website trên server thật (hoặc headless/browser check)**
   Khởi động `server/` thật, kiểm tra phản hồi các trang `/`, `/login`, `/student/HS001`, `/about`, `/admin`, kiểm tra responsive 3 ngưỡng `>1200px`, `800–1200px`, `<800px`, kiểm tra luồng đăng nhập, bình luận, quản trị, và xác nhận không có lỗi console/500.
-- [ ] **Step 3: Kiểm tra rà soát chống phạt `-10` (Dependency & Asset Audit)**
+- [x] **Step 3: Kiểm tra rà soát chống phạt `-10` (Dependency & Asset Audit)**
   Kiểm tra `server/package.json`, `mobile/package.json`, `server/views/**/*.ejs`, `server/public/*`: xác nhận 0 thư viện UI ngoài, 0 CDN CSS/JS ngoài, 0 file copy từ repo tham khảo.
-- [ ] **Step 4: Viết `README.md` ngắn gọn, rõ ràng (kèm kịch bản demo bảo vệ 5 phút)**
-- [ ] **Step 5: Cập nhật `docs/PROGRESS_CHECKLIST.md` (`Status: COMPLETED`) & hoàn thiện `docs/CODE_MAP.md`, commit cuối**
+- [x] **Step 4: Viết `README.md` ngắn gọn, rõ ràng (kèm kịch bản demo bảo vệ 5 phút)**
+- [x] **Step 5: Cập nhật `docs/PROGRESS_CHECKLIST.md` (`Status: COMPLETED`) & hoàn thiện `docs/CODE_MAP.md`, commit cuối**
   `git add README.md docs/ && git commit -m "docs(cp7): complete verification, rubric audit, and README demo guide"`
 
 ---
@@ -368,3 +368,4 @@
 | 2026-12-13 | CP4 | Hoàn tất: `login.ejs`/`login.js`, `student.ejs`/`student.js` (bảng điểm theo mã + bộ lọc kỳ + bình luận công khai + `escapeHtml`), chặn IDOR trên `/student/:code`; `npm test` PASS 14/14. |
 | 2026-12-13 | CP5 | Hoàn tất: `admin.ejs`/`admin.js` + `/admin` route (tổng view, CRUD HS & điểm, sửa nội dung trang, xóa bình luận & liên hệ); Ruling: thêm `--test-concurrency=1` vào `server/package.json` để tránh race condition giữa các file test trên bộ đếm `total_views` dùng chung; `npm test` PASS 15/15. |
 | 2026-12-13 | CP6 | Hoàn tất: Mobile App Expo SDK 58 (`mobile/App.js`, `mobile/api.js`, 4 `mobile/screens/*.js`), lưu JWT bằng `expo-secure-store` và Server URL bằng `AsyncStorage`; `npx expo export --platform android` PASS (856 modules). |
+| 2026-12-13 | CP7 | Hoàn tất: `README.md`, rà soát `-10` penalty (0 vi phạm), reviewer độc lập soát toàn bộ nhánh `feat/school-grade-portal`; đã sửa 4/4 lỗi Important theo TDD (RED→GREEN: Express 5 empty-body 400, `isValidScore` reject blank/bool, `/api/me` refresh DB live, Mobile admin fallback & reset `authorName`/`senderName`); `npm test` PASS 16/16 + Android bundle PASS (856 modules). |

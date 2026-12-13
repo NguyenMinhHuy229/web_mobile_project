@@ -319,3 +319,75 @@ test('Review Focus #3 & #4: Student-User sync, duplicate rollback 409, grade val
   const loginDeleted = await loginAs('HS999', '123456');
   assert.equal(loginDeleted.status, 401);
 });
+
+test('Review Fix #1, #2, #3: empty-body POST returns 400, isValidScore rejects blank/bool, /api/me refreshes live DB profile', async () => {
+  // #1: POST without Content-Type must return 400 JSON (not 500 TypeError)
+  const noCtLogin = await fetch(`${baseUrl}/api/login`, { method: 'POST' });
+  assert.equal(noCtLogin.status, 400);
+  const noCtJson = await noCtLogin.json();
+  assert.equal(noCtJson.ok, false);
+
+  const noCtContact = await fetch(`${baseUrl}/api/contacts`, { method: 'POST' });
+  assert.equal(noCtContact.status, 400);
+
+  // #2: isValidScore rejects whitespace string, boolean, and empty array
+  const admin = await loginAs('admin', 'Admin@123');
+  const adminHeaders = {
+    'Content-Type': 'application/json',
+    Authorization: `Bearer ${admin.data.token}`,
+  };
+  const blankScore = await fetch(`${baseUrl}/api/admin/grades`, {
+    method: 'POST',
+    headers: adminHeaders,
+    body: JSON.stringify({
+      student_code: 'HS001',
+      semester: 'HK1',
+      subject_name: 'Toán học',
+      tx_score: '   ',
+      midterm_score: 8,
+      final_score: 8,
+    }),
+  });
+  assert.equal(blankScore.status, 400);
+
+  const boolScore = await fetch(`${baseUrl}/api/admin/grades`, {
+    method: 'POST',
+    headers: adminHeaders,
+    body: JSON.stringify({
+      student_code: 'HS001',
+      semester: 'HK1',
+      subject_name: 'Toán học',
+      tx_score: false,
+      midterm_score: [],
+      final_score: 8,
+    }),
+  });
+  assert.equal(boolScore.status, 400);
+
+  // #3: Existing JWT calling GET /api/me reflects admin full_name update immediately and returns null after deletion
+  await fetch(`${baseUrl}/api/admin/students/HS999`, { method: 'DELETE', headers: adminHeaders });
+  await fetch(`${baseUrl}/api/admin/students`, {
+    method: 'POST',
+    headers: adminHeaders,
+    body: JSON.stringify({ student_code: 'HS999', full_name: 'Tên Cũ', class_name: '10A1' }),
+  });
+  const s999 = await loginAs('HS999', '123456');
+  await fetch(`${baseUrl}/api/admin/students/HS999`, {
+    method: 'PUT',
+    headers: adminHeaders,
+    body: JSON.stringify({ full_name: 'Tên Mới Live', class_name: '10A1', school_year: '2026-2027' }),
+  });
+
+  const meLiveRes = await fetch(`${baseUrl}/api/me`, {
+    headers: { Authorization: `Bearer ${s999.data.token}` },
+  });
+  const meLive = await meLiveRes.json();
+  assert.equal(meLive.user.full_name, 'Tên Mới Live');
+
+  await fetch(`${baseUrl}/api/admin/students/HS999`, { method: 'DELETE', headers: adminHeaders });
+  const meAfterDelRes = await fetch(`${baseUrl}/api/me`, {
+    headers: { Authorization: `Bearer ${s999.data.token}` },
+  });
+  const meAfterDel = await meAfterDelRes.json();
+  assert.equal(meAfterDel.user, null);
+});

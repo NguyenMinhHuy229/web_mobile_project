@@ -24,6 +24,10 @@ export default function ContactScreen({ user }) {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
+    setSenderName(user?.full_name || '');
+  }, [user?.username, user?.full_name]);
+
+  useEffect(() => {
     apiRequest('/api/info')
       .then((res) => setInfo(res.info))
       .catch(() => setInfo(null));

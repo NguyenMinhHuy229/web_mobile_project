@@ -147,7 +147,8 @@ router.delete('/students/:code', async (req, res) => {
 // =====================================================================
 
 function isValidScore(v) {
-  if (v === '' || v === null || v === undefined) return false;
+  if (v === null || v === undefined || typeof v === 'boolean' || typeof v === 'object') return false;
+  if (typeof v === 'string' && v.trim() === '') return false;
   const n = Number(v);
   return Number.isFinite(n) && n >= 0 && n <= 10;
 }

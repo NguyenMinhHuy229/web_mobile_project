@@ -59,8 +59,33 @@ router.post('/logout', (req, res) => {
   });
 });
 
-router.get('/me', (req, res) => {
-  return res.json({ ok: true, user: req.user || null });
+router.get('/me', async (req, res) => {
+  if (!req.user) {
+    return res.json({ ok: true, user: null });
+  }
+  try {
+    const [rows] = await pool.query(
+      'SELECT id, username, full_name, role, student_code FROM users WHERE id = ?',
+      [req.user.id]
+    );
+    if (rows.length === 0) {
+      if (req.session) req.session.user = null;
+      return res.json({ ok: true, user: null });
+    }
+    const freshUser = {
+      id: rows[0].id,
+      username: rows[0].username,
+      full_name: rows[0].full_name,
+      role: rows[0].role,
+      student_code: rows[0].student_code || null,
+    };
+    if (req.session && req.session.user) {
+      req.session.user = freshUser;
+    }
+    return res.json({ ok: true, user: freshUser });
+  } catch {
+    return res.status(500).json({ ok: false, message: 'Lỗi máy chủ khi kiểm tra phiên.' });
+  }
 });
 
 // =====================================================================
