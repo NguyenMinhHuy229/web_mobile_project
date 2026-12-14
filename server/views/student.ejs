@@ -1,117 +1,90 @@
 <%- include('partials/header') %>
 
-<section class="section" id="student-page" data-student-code="<%= studentCode %>" data-user-role="<%= user.role %>" data-user-name="<%= user.full_name %>">
-  <div class="container">
-    <div class="toolbar-row">
-      <div class="page-header" style="margin-bottom:0;">
-        <h1>Bảng Điểm Học Sinh — Mã <span id="header-code"><%= studentCode %></span></h1>
-        <p id="student-subtitle">Đang tải thông tin học sinh...</p>
+<div id="student-page" data-code="<%= studentCode %>" data-role="<%= user.role %>">
+  <div class="top-bar">
+    <div>
+      <h1>Bảng Điểm Học Sinh — Mã <%= studentCode %></h1>
+      <p id="student-info" class="small">Đang tải thông tin...</p>
+    </div>
+
+    <% if (user.role === 'admin') { %>
+      <div class="btn-row">
+        <label for="student-switcher"><strong>Đổi mã HS:</strong></label>
+        <select id="student-switcher">
+          <option value="<%= studentCode %>"><%= studentCode %></option>
+        </select>
+        <a href="/admin" class="btn btn-light">Về Quản trị</a>
+      </div>
+    <% } %>
+  </div>
+
+  <!-- Bo cuc: >1200px 2 cot song song | <=1200px xep doc 1 cot -->
+  <div class="student-grid">
+    <div class="box">
+      <div class="top-bar">
+        <h2>Bảng Điểm 8 Môn</h2>
+        <div class="btn-row">
+          <button type="button" class="btn btn-sm sem-btn active" data-sem="HK1">Học kỳ 1</button>
+          <button type="button" class="btn btn-sm btn-light sem-btn" data-sem="HK2">Học kỳ 2</button>
+        </div>
       </div>
 
-      <% if (user.role === 'admin') { %>
-        <div class="action-row" style="align-items:center;">
-          <label for="admin-student-switcher" style="font-weight:600;font-size:0.9rem;">Chuyển mã HS:</label>
-          <select id="admin-student-switcher" style="padding:8px 10px;border-radius:8px;border:1px solid #CBD5E1;">
-            <option value="<%= studentCode %>"><%= studentCode %></option>
-          </select>
-          <a href="/admin" class="btn btn-secondary btn-sm">Quay lại Quản trị</a>
-        </div>
-      <% } %>
+      <div class="table-wrap">
+        <table id="grade-table">
+          <thead>
+            <tr>
+              <th>Môn học</th>
+              <th>TX (×1)</th>
+              <th>GK (×2)</th>
+              <th>CK (×3)</th>
+              <th>ĐTB</th>
+            </tr>
+          </thead>
+          <tbody id="grade-tbody">
+            <tr><td colspan="5">Đang tải điểm...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p id="grade-summary" class="summary-line"></p>
     </div>
 
-    <!-- Bo cuc 2 cot song song >1200px (bang diem trai + binh luan phai), 1 cot <=1200px -->
-    <div class="student-layout">
-      <!-- COT TRAI: HO SO & BANG DIEM -->
-      <article class="card">
-        <div class="toolbar-row">
-          <h2>Kết Quả Học Tập (8 Môn Phổ Thông)</h2>
-          <div class="pill-tabs" id="semester-tabs">
-            <button type="button" class="pill-tab active" data-sem="HK1">Học kỳ 1</button>
-            <button type="button" class="pill-tab" data-sem="HK2">Học kỳ 2</button>
-            <button type="button" class="pill-tab" data-sem="ALL">Cả năm</button>
-          </div>
-        </div>
+    <div class="box">
+      <h2>Bình Luận &amp; Đánh Giá</h2>
 
-        <div class="table-scroll">
-          <table class="data-table" id="grade-table">
-            <thead>
-              <tr>
-                <th>Môn học</th>
-                <th>Thường xuyên (×1)</th>
-                <th>Giữa kỳ (×2)</th>
-                <th>Cuối kỳ (×3)</th>
-                <th>ĐTB Môn</th>
-              </tr>
-            </thead>
-            <tbody id="grade-tbody">
-              <tr><td colspan="5">Đang tải bảng điểm...</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="summary-bar" id="summary-bar">
-          <div class="summary-chip">
-            <span>ĐTB Học kỳ 1</span>
-            <strong id="sum-hk1">--</strong>
-          </div>
-          <div class="summary-chip">
-            <span>ĐTB Học kỳ 2</span>
-            <strong id="sum-hk2">--</strong>
-          </div>
-          <div class="summary-chip">
-            <span>Tổng kết Cả năm</span>
-            <strong id="sum-year">--</strong>
-          </div>
-        </div>
-
-        <hr class="divider">
-        <h3>Nhận xét Giáo viên chủ nhiệm</h3>
-        <p id="teacher-note" class="text-body">Đang tải...</p>
-      </article>
-
-      <!-- COT PHAI: FORM BINH LUAN / PHUC KHAO & DANH SACH CONG KHAI -->
-      <aside class="card">
-        <h2>Phản Hồi / Phúc Khảo &amp; Đánh Giá</h2>
-        <p class="text-muted">Ý kiến và điểm đánh giá cho mã học sinh <strong><%= studentCode %></strong> sẽ hiển thị công khai bên dưới.</p>
-
+      <!-- Chi tai khoan hoc sinh (user) moi hien form gui danh gia -->
+      <% if (user.role === 'user') { %>
         <form id="comment-form" class="form-stack">
-          <div class="form-group">
-            <label for="comment-name">Tên người gửi *</label>
-            <input type="text" id="comment-name" name="author_name" value="<%= user.full_name %>" required>
-          </div>
+          <label for="c-name">Tên người gửi</label>
+          <input type="text" id="c-name" value="<%= user.full_name %>" required>
 
-          <div class="form-group">
-            <label for="comment-email">Email liên hệ *</label>
-            <input type="email" id="comment-email" name="author_email" placeholder="tenban@gmail.com" required>
-          </div>
+          <label for="c-email">Email</label>
+          <input type="email" id="c-email" placeholder="tenban@school.edu.vn" required>
 
-          <div class="form-group">
-            <label for="comment-rating">Điểm đánh giá (1 – 5 sao) *</label>
-            <select id="comment-rating" name="rating" required>
-              <option value="5">★★★★★ — 5 sao (Rất hài lòng)</option>
-              <option value="4">★★★★☆ — 4 sao (Hài lòng)</option>
-              <option value="3">★★★☆☆ — 3 sao (Bình thường)</option>
-              <option value="2">★★☆☆☆ — 2 sao (Cần cải thiện)</option>
-              <option value="1">★☆☆☆☆ — 1 sao (Cần phúc khảo gấp)</option>
-            </select>
-          </div>
+          <label for="c-rating">Điểm đánh giá (1 – 5 sao)</label>
+          <select id="c-rating">
+            <option value="5">5 sao — Rất hài lòng</option>
+            <option value="4">4 sao — Hài lòng</option>
+            <option value="3">3 sao — Bình thường</option>
+            <option value="2">2 sao — Cần xem lại</option>
+            <option value="1">1 sao — Cần phúc khảo</option>
+          </select>
 
-          <div class="form-group">
-            <label for="comment-content">Nội dung bình luận / phúc khảo *</label>
-            <textarea id="comment-content" name="content" rows="3" placeholder="Nhập góp ý hoặc yêu cầu kiểm tra lại điểm..." required></textarea>
-          </div>
+          <label for="c-content">Nội dung bình luận</label>
+          <textarea id="c-content" rows="3" placeholder="Nhập góp ý hoặc thắc mắc về điểm..." required></textarea>
 
-          <button type="submit" class="btn btn-primary">Gửi Bình Luận &amp; Đánh Giá</button>
+          <button type="submit" class="btn">Gửi bình luận &amp; đánh giá</button>
+          <p id="comment-msg" class="msg"></p>
         </form>
+        <hr>
+      <% } else { %>
+        <p class="notice">Bạn đang xem với quyền Quản trị viên. Vào <a href="/admin">Trang quản trị</a> để xóa bình luận.</p>
+      <% } %>
 
-        <hr class="divider">
-        <h3>Các Bình Luận Công Khai (<span id="comment-count">0</span>)</h3>
-        <div id="comment-list" class="comment-list">
-          <p class="text-muted">Đang tải bình luận...</p>
-        </div>
-      </aside>
+      <h3>Các bình luận công khai (<span id="comment-count">0</span>)</h3>
+      <div id="comment-list">Đang tải bình luận...</div>
     </div>
   </div>
-</section>
+</div>
 
 <%- include('partials/footer', { pageScript: '/student.js' }) %>

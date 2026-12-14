@@ -1,59 +1,41 @@
-// =====================================================================
-// MAN HINH HIEN THI NOI DUNG (BANG DIEM THEO MA HOC SINH) + BINH LUAN & DANH GIA
-// Dong bo 100% qua API GET /api/students/:code va POST /api/students/:code/comments
-// =====================================================================
-
+// MAN HINH BANG DIEM THEO MA HOC SINH + BINH LUAN & DANH GIA
 import React, { useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { apiRequest } from '../api';
 
 export default function StudentScreen({ navigation, user, selectedCode, onSelectStudent }) {
   const [semester, setSemester] = useState('HK1');
   const [data, setData] = useState(null);
-  const [adminStudents, setAdminStudents] = useState([]);
+  const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
 
-  // State form binh luan & danh gia (4 truong theo rubric)
   const [authorName, setAuthorName] = useState('');
   const [authorEmail, setAuthorEmail] = useState('');
   const [rating, setRating] = useState(5);
   const [content, setContent] = useState('');
-  const [submitting, setSubmitting] = useState(false);
+  const [sending, setSending] = useState(false);
 
   const activeCode = user ? (user.role === 'admin' ? selectedCode || 'HS001' : user.student_code) : null;
 
   useEffect(() => {
-    setAuthorName(user ? user.full_name || '' : '');
+    setAuthorName(user?.full_name || '');
     setAuthorEmail('');
   }, [user?.username, user?.full_name]);
 
   async function loadStudent() {
     if (!user) {
       setData(null);
-      setAdminStudents([]);
+      setStudents([]);
       return;
     }
     setLoading(true);
     try {
       let targetCode = activeCode;
-
-      // Neu la admin: tai danh sach hoc sinh truoc de chon fallback neu ma mac dinh HS001 da bi xoa
       if (user.role === 'admin') {
         const listRes = await apiRequest('/api/admin/students');
         const list = listRes.students || [];
-        setAdminStudents(list);
-        if (list.length === 0) {
+        setStudents(list);
+        if (!list.length) {
           setData(null);
           return;
         }
@@ -62,19 +44,13 @@ export default function StudentScreen({ navigation, user, selectedCode, onSelect
           onSelectStudent(targetCode);
         }
       }
-
-      if (!targetCode) {
-        setData(null);
-        return;
-      }
-
+      if (!targetCode) return;
       const res = await apiRequest(`/api/students/${encodeURIComponent(targetCode)}`);
       setData(res);
     } catch (err) {
-      Alert.alert('Lỗi tải bảng điểm', err.message);
+      Alert.alert('Lỗi', err.message);
     } finally {
       setLoading(false);
-      setRefreshing(false);
     }
   }
 
@@ -82,13 +58,12 @@ export default function StudentScreen({ navigation, user, selectedCode, onSelect
     loadStudent();
   }, [user, activeCode]);
 
-  async function handleSubmitComment() {
+  async function handleComment() {
     if (!authorName.trim() || !authorEmail.trim() || !content.trim()) {
-      Alert.alert('Thiếu thông tin', 'Vui lòng nhập đầy đủ tên, email và nội dung bình luận.');
+      Alert.alert('Thiếu thông tin', 'Vui lòng nhập đầy đủ tên, email và nội dung.');
       return;
     }
-
-    setSubmitting(true);
+    setSending(true);
     try {
       const res = await apiRequest(`/api/students/${encodeURIComponent(activeCode)}/comments`, {
         method: 'POST',
@@ -99,204 +74,145 @@ export default function StudentScreen({ navigation, user, selectedCode, onSelect
           content: content.trim(),
         }),
       });
-      Alert.alert('Thành công', res.message || 'Đã gửi bình luận và đánh giá!');
+      Alert.alert('Thành công', res.message);
       setContent('');
       await loadStudent();
     } catch (err) {
-      Alert.alert('Không gửi được bình luận', err.message);
+      Alert.alert('Lỗi', err.message);
     } finally {
-      setSubmitting(false);
+      setSending(false);
     }
   }
 
   if (!user) {
     return (
-      <View style={styles.centerBox}>
-        <Text style={styles.emptyTitle}>Vui lòng đăng nhập để xem bảng điểm</Text>
-        <Text style={styles.muted}>Hệ thống bảo vệ bảng điểm theo từng mã học sinh.</Text>
-        <TouchableOpacity style={styles.primaryBtn} onPress={() => navigation.navigate('Tài khoản')}>
-          <Text style={styles.btnText}>Đăng nhập ngay</Text>
+      <View style={styles.center}>
+        <Text style={styles.title}>Vui lòng đăng nhập để xem bảng điểm</Text>
+        <TouchableOpacity style={styles.btn} onPress={() => navigation.navigate('Tài khoản')}>
+          <Text style={styles.btnText}>Đi tới Đăng nhập</Text>
         </TouchableOpacity>
       </View>
     );
   }
 
-  const gradeList = data?.grades?.[semester] || [];
+  const list = data?.grades?.[semester] || [];
+  const summary = data?.summary?.[semester];
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.content}
-      refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          onRefresh={() => {
-            setRefreshing(true);
-            loadStudent();
-          }}
-        />
-      }
-    >
-      {/* Thanh chon nhanh ma HS danh rieng cho admin */}
-      {user.role === 'admin' && adminStudents.length > 0 ? (
+    <ScrollView style={styles.screen} contentContainerStyle={styles.body}>
+      {user.role === 'admin' && students.length > 0 ? (
         <View style={styles.card}>
-          <Text style={styles.smallHeading}>Chuyển nhanh mã học sinh (Quyền Quản trị):</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 8 }}>
-            {adminStudents.map((s) => (
+          <Text style={styles.label}>Chọn mã học sinh (Quản trị):</Text>
+          <View style={styles.rowWrap}>
+            {students.map((s) => (
               <TouchableOpacity
                 key={s.student_code}
                 style={[styles.chip, s.student_code === activeCode && styles.chipActive]}
                 onPress={() => onSelectStudent(s.student_code)}
               >
-                <Text style={[styles.chipText, s.student_code === activeCode && styles.chipTextActive]}>
-                  {s.student_code} ({s.class_name})
+                <Text style={s.student_code === activeCode ? styles.chipTextActive : styles.chipText}>
+                  {s.student_code}
                 </Text>
               </TouchableOpacity>
             ))}
-          </ScrollView>
+          </View>
         </View>
       ) : null}
 
       {loading && !data ? (
-        <ActivityIndicator size="large" color="#0F4C5C" style={{ marginTop: 40 }} />
+        <ActivityIndicator size="large" color="#0F4C5C" style={{ marginTop: 32 }} />
       ) : data ? (
         <>
-          {/* Ho so hoc sinh */}
           <View style={styles.card}>
-            <Text style={styles.studentName}>{data.student.full_name}</Text>
-            <Text style={styles.muted}>
-              Mã HS: {data.student.student_code} &bull; Lớp: {data.student.class_name} &bull; Năm học: {data.student.school_year}
-            </Text>
+            <Text style={styles.title}>{data.student.full_name} ({data.student.student_code})</Text>
+            <Text style={styles.muted}>Lớp: {data.student.class_name} • Năm học: {data.student.school_year}</Text>
 
-            <View style={styles.summaryRow}>
-              <View style={styles.summaryBox}>
-                <Text style={styles.sumLabel}>ĐTB HK1</Text>
-                <Text style={styles.sumVal}>{data.summary.HK1.avg ?? '--'}</Text>
-              </View>
-              <View style={styles.summaryBox}>
-                <Text style={styles.sumLabel}>ĐTB HK2</Text>
-                <Text style={styles.sumVal}>{data.summary.HK2.avg ?? '--'}</Text>
-              </View>
-              <View style={styles.summaryBox}>
-                <Text style={styles.sumLabel}>Cả năm</Text>
-                <Text style={styles.sumVal}>
-                  {data.summary.year.avg ?? '--'} ({data.summary.year.rank})
-                </Text>
-              </View>
-            </View>
-          </View>
-
-          {/* Bang diem theo HK1 / HK2 */}
-          <View style={styles.card}>
-            <View style={styles.headerRow}>
-              <Text style={styles.sectionTitle}>Bảng Điểm 8 Môn</Text>
-              <View style={styles.semTabs}>
-                {['HK1', 'HK2'].map((sem) => (
-                  <TouchableOpacity
-                    key={sem}
-                    style={[styles.semBtn, semester === sem && styles.semBtnActive]}
-                    onPress={() => setSemester(sem)}
-                  >
-                    <Text style={[styles.semText, semester === sem && styles.semTextActive]}>{sem}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
+            <View style={styles.rowWrap}>
+              {['HK1', 'HK2'].map((sem) => (
+                <TouchableOpacity
+                  key={sem}
+                  style={[styles.chip, semester === sem && styles.chipActive]}
+                  onPress={() => setSemester(sem)}
+                >
+                  <Text style={semester === sem ? styles.chipTextActive : styles.chipText}>
+                    {sem === 'HK1' ? 'Học kỳ 1' : 'Học kỳ 2'}
+                  </Text>
+                </TouchableOpacity>
+              ))}
             </View>
 
-            <View style={styles.tableHead}>
-              <Text style={[styles.th, { flex: 2 }]}>Môn học</Text>
+            <View style={styles.tHead}>
+              <Text style={[styles.th, { flex: 2, textAlign: 'left' }]}>Môn học</Text>
               <Text style={styles.th}>TX</Text>
               <Text style={styles.th}>GK</Text>
               <Text style={styles.th}>CK</Text>
               <Text style={styles.th}>ĐTB</Text>
             </View>
-
-            {gradeList.length === 0 ? (
-              <Text style={styles.muted}>Chưa có điểm cho {semester}.</Text>
-            ) : (
-              gradeList.map((g) => (
-                <View key={g.id} style={styles.tableRow}>
-                  <Text style={[styles.tdSubject, { flex: 2 }]}>{g.subject_name}</Text>
-                  <Text style={styles.td}>{Number(g.tx_score).toFixed(1)}</Text>
-                  <Text style={styles.td}>{Number(g.midterm_score).toFixed(1)}</Text>
-                  <Text style={styles.td}>{Number(g.final_score).toFixed(1)}</Text>
-                  <Text style={styles.tdAvg}>{Number(g.avg_score).toFixed(2)}</Text>
-                </View>
-              ))
-            )}
-
-            {data.student.teacher_note ? (
-              <View style={styles.noteBox}>
-                <Text style={styles.noteLabel}>Nhận xét GVCN:</Text>
-                <Text style={styles.noteText}>{data.student.teacher_note}</Text>
+            {list.map((g) => (
+              <View key={g.id} style={styles.tRow}>
+                <Text style={[styles.td, { flex: 2, textAlign: 'left', fontWeight: '600' }]}>{g.subject_name}</Text>
+                <Text style={styles.td}>{g.tx_score.toFixed(1)}</Text>
+                <Text style={styles.td}>{g.midterm_score.toFixed(1)}</Text>
+                <Text style={styles.td}>{g.final_score.toFixed(1)}</Text>
+                <Text style={[styles.td, { fontWeight: 'bold', color: '#0F4C5C' }]}>{g.avg_score.toFixed(2)}</Text>
               </View>
+            ))}
+
+            {summary ? (
+              <Text style={styles.summary}>
+                ĐTB {semester}: {summary.avg ?? '--'} — Xếp loại: {summary.rank}
+              </Text>
             ) : null}
           </View>
 
-          {/* Form gui binh luan & danh gia (Diem cong Mobile) */}
-          <View style={styles.card}>
-            <Text style={styles.sectionTitle}>Bình Luận &amp; Đánh Giá Bảng Điểm</Text>
-            <TextInput
-              style={styles.input}
-              value={authorName}
-              onChangeText={setAuthorName}
-              placeholder="Tên người gửi *"
-            />
-            <TextInput
-              style={styles.input}
-              value={authorEmail}
-              onChangeText={setAuthorEmail}
-              placeholder="Email liên hệ *"
-              keyboardType="email-address"
-              autoCapitalize="none"
-            />
-
-            <Text style={styles.smallHeading}>Chọn điểm đánh giá (1 – 5 sao):</Text>
-            <View style={styles.starRow}>
-              {[1, 2, 3, 4, 5].map((star) => (
-                <TouchableOpacity
-                  key={star}
-                  style={[styles.starBtn, rating >= star && styles.starBtnActive]}
-                  onPress={() => setRating(star)}
-                >
-                  <Text style={[styles.starText, rating >= star && styles.starTextActive]}>★ {star}</Text>
-                </TouchableOpacity>
-              ))}
+          {/* Chi hoc sinh (user) moi hien form gui binh luan & danh gia */}
+          {user.role === 'user' ? (
+            <View style={styles.card}>
+              <Text style={styles.title}>Gửi Bình Luận &amp; Đánh Giá</Text>
+              <TextInput style={styles.input} value={authorName} onChangeText={setAuthorName} placeholder="Tên của bạn *" />
+              <TextInput
+                style={styles.input}
+                value={authorEmail}
+                onChangeText={setAuthorEmail}
+                placeholder="Email liên hệ *"
+                autoCapitalize="none"
+              />
+              <View style={styles.rowWrap}>
+                {[1, 2, 3, 4, 5].map((s) => (
+                  <TouchableOpacity
+                    key={s}
+                    style={[styles.chip, rating === s && styles.starActive]}
+                    onPress={() => setRating(s)}
+                  >
+                    <Text style={styles.chipText}>★ {s}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+              <TextInput
+                style={[styles.input, { minHeight: 72, textAlignVertical: 'top' }]}
+                value={content}
+                onChangeText={setContent}
+                placeholder="Nhập bình luận hoặc góp ý về điểm..."
+                multiline
+              />
+              <TouchableOpacity style={styles.btn} onPress={handleComment} disabled={sending}>
+                {sending ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.btnText}>Gửi bình luận</Text>}
+              </TouchableOpacity>
             </View>
+          ) : null}
 
-            <TextInput
-              style={[styles.input, { minHeight: 80, textAlignVertical: 'top' }]}
-              value={content}
-              onChangeText={setContent}
-              placeholder="Nhập ý kiến phản hồi hoặc yêu cầu phúc khảo..."
-              multiline
-            />
-
-            <TouchableOpacity style={styles.primaryBtn} onPress={handleSubmitComment} disabled={submitting}>
-              {submitting ? (
-                <ActivityIndicator color="#FFFFFF" />
-              ) : (
-                <Text style={styles.btnText}>Gửi Bình Luận &amp; Đánh Giá</Text>
-              )}
-            </TouchableOpacity>
-          </View>
-
-          {/* Danh sach binh luan cong khai */}
           <View style={styles.card}>
-            <Text style={styles.sectionTitle}>Bình Luận Công Khai ({data.comments.length})</Text>
+            <Text style={styles.title}>Bình Luận Công Khai ({data.comments.length})</Text>
             {data.comments.length === 0 ? (
               <Text style={styles.muted}>Chưa có bình luận nào.</Text>
             ) : (
               data.comments.map((c) => (
-                <View key={c.id} style={styles.commentItem}>
-                  <View style={styles.commentTop}>
-                    <Text style={styles.commentAuthor}>{c.author_name}</Text>
-                    <Text style={styles.commentStars}>
-                      {'★'.repeat(c.rating)}{'☆'.repeat(5 - c.rating)}
-                    </Text>
-                  </View>
-                  <Text style={styles.commentEmail}>{c.author_email}</Text>
-                  <Text style={styles.commentBody}>{c.content}</Text>
+                <View key={c.id} style={styles.comment}>
+                  <Text style={styles.commentHead}>
+                    {c.author_name} — <Text style={styles.stars}>{'★'.repeat(c.rating)}</Text>
+                  </Text>
+                  <Text style={styles.muted}>{c.author_email}</Text>
+                  <Text>{c.content}</Text>
                 </View>
               ))
             )}
@@ -308,121 +224,28 @@ export default function StudentScreen({ navigation, user, selectedCode, onSelect
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8FAFC' },
-  content: { padding: 16, paddingBottom: 32 },
-  centerBox: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, backgroundColor: '#F8FAFC' },
-  emptyTitle: { fontSize: 18, fontWeight: '700', color: '#0F4C5C', marginBottom: 8, textAlign: 'center' },
-  card: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    padding: 16,
-    marginBottom: 14,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-  },
-  studentName: { fontSize: 20, fontWeight: '800', color: '#0F4C5C' },
-  muted: { fontSize: 13, color: '#64748B', marginTop: 4, marginBottom: 10 },
-  smallHeading: { fontSize: 13, fontWeight: '700', color: '#334155', marginBottom: 6 },
-  chip: {
-    borderWidth: 1,
-    borderColor: '#CBD5E1',
-    borderRadius: 99,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    marginRight: 8,
-    backgroundColor: '#FFFFFF',
-  },
-  chipActive: { backgroundColor: '#0F4C5C', borderColor: '#0F4C5C' },
+  screen: { flex: 1, backgroundColor: '#F4F7F9' },
+  body: { padding: 16 },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24 },
+  card: { backgroundColor: '#FFFFFF', borderRadius: 12, padding: 14, marginBottom: 14, borderWidth: 1, borderColor: '#DCE3EA' },
+  title: { fontSize: 16.5, fontWeight: 'bold', color: '#0F4C5C', marginBottom: 8 },
+  label: { fontSize: 13.5, fontWeight: '600', marginBottom: 8, color: '#1E293B' },
+  muted: { fontSize: 12.5, color: '#64748B', marginBottom: 8 },
+  rowWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 10 },
+  chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: '#E2E8F0' },
+  chipActive: { backgroundColor: '#0F4C5C' },
+  starActive: { backgroundColor: '#FEF3C7', borderWidth: 1, borderColor: '#D97706' },
   chipText: { fontSize: 13, fontWeight: '600', color: '#1E293B' },
-  chipTextActive: { color: '#FFFFFF' },
-  summaryRow: { flexDirection: 'row', gap: 8, marginTop: 6 },
-  summaryBox: {
-    flex: 1,
-    backgroundColor: '#F0F9FF',
-    borderRadius: 10,
-    padding: 10,
-    borderWidth: 1,
-    borderColor: '#BAE6FD',
-  },
-  sumLabel: { fontSize: 11.5, color: '#64748B' },
-  sumVal: { fontSize: 13.5, fontWeight: '800', color: '#0F4C5C', marginTop: 2 },
-  headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-  sectionTitle: { fontSize: 16, fontWeight: '800', color: '#0F4C5C', marginBottom: 8 },
-  semTabs: { flexDirection: 'row', gap: 6 },
-  semBtn: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: '#E2E8F0' },
-  semBtnActive: { backgroundColor: '#0F4C5C' },
-  semText: { fontWeight: '700', color: '#1E293B', fontSize: 13 },
-  semTextActive: { color: '#FFFFFF' },
-  tableHead: {
-    flexDirection: 'row',
-    backgroundColor: '#F1F5F9',
-    paddingVertical: 8,
-    paddingHorizontal: 6,
-    borderRadius: 6,
-  },
-  th: { flex: 1, fontWeight: '700', fontSize: 12.5, color: '#0A3642', textAlign: 'center' },
-  tableRow: {
-    flexDirection: 'row',
-    paddingVertical: 9,
-    paddingHorizontal: 6,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
-    alignItems: 'center',
-  },
-  tdSubject: { fontWeight: '600', color: '#1E293B', fontSize: 13.5 },
-  td: { flex: 1, textAlign: 'center', color: '#334155', fontSize: 13 },
-  tdAvg: { flex: 1, textAlign: 'center', fontWeight: '800', color: '#0F4C5C', fontSize: 13.5 },
-  noteBox: {
-    marginTop: 12,
-    backgroundColor: '#FEFCE8',
-    borderLeftWidth: 3,
-    borderLeftColor: '#D97706',
-    padding: 10,
-    borderRadius: 6,
-  },
-  noteLabel: { fontSize: 12.5, fontWeight: '700', color: '#92400E' },
-  noteText: { fontSize: 13, color: '#334155', marginTop: 2 },
-  input: {
-    borderWidth: 1,
-    borderColor: '#CBD5E1',
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 14,
-    marginBottom: 10,
-    backgroundColor: '#FFFFFF',
-  },
-  starRow: { flexDirection: 'row', gap: 6, marginBottom: 12 },
-  starBtn: {
-    flex: 1,
-    borderWidth: 1,
-    borderColor: '#CBD5E1',
-    borderRadius: 8,
-    paddingVertical: 8,
-    alignItems: 'center',
-  },
-  starBtnActive: { backgroundColor: '#FEF3C7', borderColor: '#D97706' },
-  starText: { fontSize: 13, color: '#64748B', fontWeight: '700' },
-  starTextActive: { color: '#B45309' },
-  primaryBtn: {
-    backgroundColor: '#0F4C5C',
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-    borderRadius: 10,
-    alignItems: 'center',
-  },
-  btnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 14.5 },
-  commentItem: {
-    backgroundColor: '#F8FAFC',
-    borderRadius: 10,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    marginBottom: 10,
-  },
-  commentTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  commentAuthor: { fontWeight: '700', color: '#1E293B', fontSize: 14 },
-  commentStars: { color: '#D97706', fontSize: 14 },
-  commentEmail: { fontSize: 12, color: '#64748B', marginVertical: 3 },
-  commentBody: { fontSize: 13.5, color: '#1E293B', lineHeight: 19 },
+  chipTextActive: { fontSize: 13, fontWeight: '600', color: '#FFFFFF' },
+  tHead: { flexDirection: 'row', backgroundColor: '#F1F5F9', padding: 8, borderRadius: 6 },
+  th: { flex: 1, textAlign: 'center', fontWeight: 'bold', fontSize: 12.5, color: '#0F4C5C' },
+  tRow: { flexDirection: 'row', paddingVertical: 8, paddingHorizontal: 6, borderBottomWidth: 1, borderBottomColor: '#E2E8F0' },
+  td: { flex: 1, textAlign: 'center', fontSize: 13, color: '#1E293B' },
+  summary: { marginTop: 10, fontWeight: 'bold', color: '#0F4C5C', fontSize: 14 },
+  input: { borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 8, padding: 10, fontSize: 14, marginBottom: 10 },
+  btn: { backgroundColor: '#0F4C5C', padding: 12, borderRadius: 8, alignItems: 'center' },
+  btnText: { color: '#FFFFFF', fontWeight: 'bold' },
+  comment: { backgroundColor: '#F8FAFC', borderRadius: 8, padding: 10, marginBottom: 8, borderWidth: 1, borderColor: '#E2E8F0' },
+  commentHead: { fontWeight: 'bold', color: '#1E293B' },
+  stars: { color: '#D97706' },
 });

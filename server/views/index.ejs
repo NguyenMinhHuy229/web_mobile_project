@@ -1,109 +1,43 @@
 <%- include('partials/header') %>
 
-<!-- 1. HERO BANNER TRANG CHU -->
+<!-- Gioi thieu chung lay tu database -->
 <section class="hero">
-  <div class="container hero-grid">
-    <div class="hero-copy">
-      <span class="badge">Năm học 2026 – 2027</span>
-      <h1>Cổng Tra Cứu &amp; Quản Lý Điểm Trường THPT Chu Văn An</h1>
-      <p class="hero-desc"><%= info.home_intro %></p>
-      <div class="hero-actions">
-        <% if (user && user.role === 'admin') { %>
-          <a href="/admin" class="btn btn-accent">Vào Trang Quản Trị</a>
-          <a href="/student/HS001" class="btn btn-outline-light">Xem Bảng Điểm Mẫu</a>
-        <% } else if (user && user.student_code) { %>
-          <a href="/student/<%= user.student_code %>" class="btn btn-accent">Xem Bảng Điểm Của Tôi</a>
-        <% } else { %>
-          <a href="/login" class="btn btn-accent">Đăng Nhập Tra Cứu Điểm</a>
-        <% } %>
-        <a href="/about" class="btn btn-outline-light">Liên Hệ Nhà Trường</a>
-      </div>
-    </div>
-    <div class="hero-visual" aria-hidden="true">
-      <svg viewBox="0 0 360 240" width="100%" class="hero-svg">
-        <rect x="8" y="8" width="344" height="224" rx="16" fill="#0B3B47" stroke="#1E6B7E" stroke-width="2"/>
-        <rect x="28" y="30" width="140" height="14" rx="7" fill="#D97706"/>
-        <rect x="28" y="56" width="210" height="10" rx="5" fill="#94A3B8" opacity="0.7"/>
-        <rect x="28" y="84" width="304" height="34" rx="8" fill="#135769"/>
-        <text x="42" y="106" fill="#E2E8F0" font-size="13" font-family="sans-serif">Toán học — ĐTB: 9.17 (Tốt)</text>
-        <rect x="28" y="128" width="304" height="34" rx="8" fill="#135769"/>
-        <text x="42" y="150" fill="#E2E8F0" font-size="13" font-family="sans-serif">Tiếng Anh — ĐTB: 8.83 (Tốt)</text>
-        <rect x="28" y="172" width="304" height="34" rx="8" fill="#135769"/>
-        <text x="42" y="194" fill="#FDE68A" font-size="13" font-family="sans-serif">Tin học — ĐTB: 9.65 (Tốt)</text>
-      </svg>
-    </div>
+  <h1>Hệ Thống Quản Lý Điểm Trường Phổ Thông</h1>
+  <p><%= info.home_intro %></p>
+  <div class="btn-row">
+    <% if (user && user.role === 'admin') { %>
+      <a href="/admin" class="btn btn-accent">Vào Trang Quản Trị</a>
+    <% } else if (user && user.student_code) { %>
+      <a href="/student/<%= user.student_code %>" class="btn btn-accent">Xem Bảng Điểm Của Tôi</a>
+    <% } else { %>
+      <a href="/login" class="btn btn-accent">Đăng Nhập Xem Điểm</a>
+    <% } %>
+    <a href="/about" class="btn btn-light">Giới Thiệu &amp; Liên Hệ</a>
   </div>
 </section>
 
-<!-- 2. LUOI THONG KE 4 COT (>1200px: 4 cot | 800-1200px: 2 cot | <800px: 1 cot) -->
-<section class="section">
-  <div class="container">
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-value">8</div>
-        <div class="stat-label">Môn học phổ thông chuẩn</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value"><%= studentCount %></div>
-        <div class="stat-label">Học sinh đang quản lý</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value"><%= commentCount %></div>
-        <div class="stat-label">Phản hồi &amp; đánh giá công khai</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value">100%</div>
-        <div class="stat-label">Đồng bộ Web &amp; App di động</div>
-      </div>
-    </div>
+<!-- 3 o thong tin huu ich (Responsive: >1200px: 3 cot | 800-1200px: 2 cot | <800px: 1 cot) -->
+<section class="grid-3">
+  <div class="box">
+    <h3>Quy Chế Tính Điểm</h3>
+    <p>Mỗi môn học gồm 3 đầu điểm: Thường xuyên (hệ số 1), Giữa kỳ (hệ số 2), Cuối kỳ (hệ số 3). Điểm trung bình môn bằng tổng điểm theo hệ số chia 6.</p>
+  </div>
+  <div class="box">
+    <h3>8 Môn Học Phổ Thông</h3>
+    <p><%= subjects.join(', ') %>.</p>
+  </div>
+  <div class="box">
+    <h3>Hướng Dẫn Tra Cứu</h3>
+    <p>Học sinh đăng nhập bằng mã học sinh (HS001, HS002, HS003) để xem điểm Học kỳ 1, Học kỳ 2 và gửi phản hồi trực tiếp trên bảng điểm của mình.</p>
   </div>
 </section>
 
-<!-- 3. TINH NANG CHINH CHO TUNG VAI TRO -->
-<section class="section section-muted">
-  <div class="container">
-    <h2 class="section-title">Hướng Dẫn Sử Dụng Hệ Thống</h2>
-    <div class="cards-grid">
-      <article class="card">
-        <div class="card-tag">Dành cho Học sinh &amp; Phụ huynh</div>
-        <h3>Tra Cứu Bảng Điểm Bảo Mật</h3>
-        <p>Đăng nhập bằng mã học sinh (ví dụ <code>HS001</code>) để xem chi tiết điểm Thường xuyên, Giữa kỳ, Cuối kỳ của 8 môn học theo Học kỳ 1, Học kỳ 2 và Cả năm.</p>
-      </article>
-      <article class="card">
-        <div class="card-tag">Phản hồi &amp; Phúc khảo</div>
-        <h3>Bình Luận &amp; Đánh Giá Công Khai</h3>
-        <p>Gửi ý kiến thắc mắc, yêu cầu phúc khảo và chấm điểm hài lòng 1–5 sao ngay bên dưới bảng điểm; nội dung hiển thị công khai và đồng bộ tức thời với ứng dụng di động.</p>
-      </article>
-      <article class="card">
-        <div class="card-tag">Dành cho Giáo vụ &amp; Giáo viên</div>
-        <h3>Quản Trị Điểm &amp; Kiểm Duyệt</h3>
-        <p>Đăng nhập tài khoản <code>admin</code> để xem tổng lượt truy cập toàn website, thêm/sửa/xóa học sinh, nhập điểm từng môn, cập nhật nội dung trang và kiểm duyệt bình luận.</p>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- 4. POPUP QUANG CAO SAN PHAM SAU 1 PHUT (60s) + LUU COOKIE KHI DONG -->
-<div id="promo-popup" class="popup-overlay" role="dialog" aria-modal="true" aria-labelledby="promo-title">
+<!-- Popup quang cao san pham sau 1 phut (60s) + dong luu cookie -->
+<div id="promo-popup" class="popup-bg">
   <div class="popup-box">
-    <button type="button" class="popup-close-x" id="promo-close-x" aria-label="Đóng quảng cáo">&times;</button>
-    <div class="popup-badge">Sản Phẩm Năm Học Mới</div>
-    <svg viewBox="0 0 280 120" width="100%" class="popup-svg" aria-hidden="true">
-      <rect width="280" height="120" rx="12" fill="#ECFDF5"/>
-      <rect x="24" y="20" width="95" height="80" rx="10" fill="#0F4C5C"/>
-      <path d="M52 38h38l8 16-10 6v26H54V60l-10-6 8-16z" fill="#FFFFFF"/>
-      <rect x="140" y="24" width="116" height="72" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
-      <rect x="154" y="40" width="88" height="10" rx="4" fill="#D97706"/>
-      <rect x="154" y="58" width="72" height="8" rx="4" fill="#92400E" opacity="0.6"/>
-      <rect x="154" y="72" width="56" height="8" rx="4" fill="#92400E" opacity="0.4"/>
-    </svg>
-    <h3 id="promo-title">Bộ Đồng Phục &amp; Sổ Tay Ôn Thi THPT 2026–2027</h3>
-    <p>Ưu đãi đăng ký trọn bộ đồng phục chính khóa và sổ tay tổng hợp công thức 8 môn thi THPT ngay tại văn phòng Đoàn trường.</p>
-    <div class="popup-price">Trọn bộ chỉ <strong>350.000đ</strong> &bull; Giao nhận tại trường</div>
-    <div class="popup-actions">
-      <a href="/about" class="btn btn-primary" id="promo-cta">Đăng Ký / Liên Hệ</a>
-      <button type="button" class="btn btn-secondary" id="promo-close-btn">Đóng &amp; Không hiện lại</button>
-    </div>
+    <h3>Bộ Sổ Tay Ôn Thi 8 Môn Phổ Thông 2026–2027</h3>
+    <p>Tổng hợp đầy đủ công thức trọng tâm cho học sinh THPT (Toán, Văn, Anh, Lý, Hóa, Sinh, Sử, Tin). Giá ưu đãi tại thư viện trường: <strong>120.000đ / bộ</strong>.</p>
+    <button type="button" id="promo-close" class="btn">Đóng (Không hiện lại)</button>
   </div>
 </div>
 

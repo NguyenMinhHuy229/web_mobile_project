@@ -1,19 +1,6 @@
-// =====================================================================
 // MAN HINH Y KIEN VA LIEN HE (CONTACT SCREEN)
-// Tai thong tin truong tu GET /api/info & gui y kien qua POST /api/contacts
-// =====================================================================
-
 import React, { useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { apiRequest } from '../api';
 
 export default function ContactScreen({ user }) {
@@ -21,7 +8,7 @@ export default function ContactScreen({ user }) {
   const [senderName, setSenderName] = useState(user?.full_name || '');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
-  const [submitting, setSubmitting] = useState(false);
+  const [sending, setSending] = useState(false);
 
   useEffect(() => {
     setSenderName(user?.full_name || '');
@@ -35,11 +22,10 @@ export default function ContactScreen({ user }) {
 
   async function handleSubmit() {
     if (!senderName.trim() || !email.trim() || !message.trim()) {
-      Alert.alert('Thiếu thông tin', 'Vui lòng điền đầy đủ họ tên, email và nội dung liên hệ.');
+      Alert.alert('Thiếu thông tin', 'Vui lòng điền đầy đủ họ tên, email và nội dung.');
       return;
     }
-
-    setSubmitting(true);
+    setSending(true);
     try {
       const res = await apiRequest('/api/contacts', {
         method: 'POST',
@@ -49,63 +35,42 @@ export default function ContactScreen({ user }) {
           message: message.trim(),
         }),
       });
-      Alert.alert('Đã gửi thành công', res.message || 'Cảm ơn bạn đã gửi ý kiến tới nhà trường!');
+      Alert.alert('Thành công', res.message);
       setMessage('');
     } catch (err) {
-      Alert.alert('Lỗi gửi liên hệ', err.message);
+      Alert.alert('Lỗi', err.message);
     } finally {
-      setSubmitting(false);
+      setSending(false);
     }
   }
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <ScrollView style={styles.screen} contentContainerStyle={styles.body}>
       <View style={styles.card}>
-        <Text style={styles.title}>Giới Thiệu Trường THPT Chu Văn An</Text>
-        <Text style={styles.body}>
-          {info?.about_intro || 'Hệ thống quản lý và tra cứu điểm phổ thông trực tuyến.'}
-        </Text>
-        <View style={styles.contactBox}>
-          <Text style={styles.contactLabel}>Thông tin liên hệ:</Text>
-          <Text style={styles.contactText}>
-            {info?.contact_info || 'Số 10 Thụy Khuê, Tây Hồ, Hà Nội | Email: giaovu@thptchuvanan.edu.vn'}
-          </Text>
-        </View>
+        <Text style={styles.title}>Giới Thiệu &amp; Liên Hệ</Text>
+        <Text style={styles.text}>{info?.about_intro || 'Hệ thống Quản lý Điểm Trường Phổ Thông.'}</Text>
+        <Text style={styles.contact}>{info?.contact_info || 'Phòng Giáo vụ — Email: giaovu@school.edu.vn'}</Text>
       </View>
 
       <View style={styles.card}>
-        <Text style={styles.title}>Gửi Ý Kiến &amp; Liên Hệ</Text>
-        <Text style={styles.muted}>Tin nhắn của bạn sẽ được lưu trực tiếp về Ban Giám Hiệu.</Text>
-
-        <Text style={styles.label}>Họ và tên *</Text>
-        <TextInput
-          style={styles.input}
-          value={senderName}
-          onChangeText={setSenderName}
-          placeholder="Nhập họ tên của bạn"
-        />
-
-        <Text style={styles.label}>Email liên hệ *</Text>
+        <Text style={styles.title}>Gửi Ý Kiến Liên Hệ</Text>
+        <TextInput style={styles.input} value={senderName} onChangeText={setSenderName} placeholder="Họ và tên *" />
         <TextInput
           style={styles.input}
           value={email}
           onChangeText={setEmail}
-          placeholder="example@gmail.com"
-          keyboardType="email-address"
+          placeholder="Email liên hệ *"
           autoCapitalize="none"
         />
-
-        <Text style={styles.label}>Nội dung ý kiến *</Text>
         <TextInput
-          style={[styles.input, { minHeight: 100, textAlignVertical: 'top' }]}
+          style={[styles.input, { minHeight: 90, textAlignVertical: 'top' }]}
           value={message}
           onChangeText={setMessage}
-          placeholder="Nhập câu hỏi, góp ý hoặc yêu cầu hỗ trợ..."
+          placeholder="Nội dung ý kiến / câu hỏi..."
           multiline
         />
-
-        <TouchableOpacity style={styles.primaryBtn} onPress={handleSubmit} disabled={submitting}>
-          {submitting ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.btnText}>Gửi Ý Kiến Liên Hệ</Text>}
+        <TouchableOpacity style={styles.btn} onPress={handleSubmit} disabled={sending}>
+          {sending ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.btnText}>Gửi liên hệ</Text>}
         </TouchableOpacity>
       </View>
     </ScrollView>
@@ -113,44 +78,13 @@ export default function ContactScreen({ user }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8FAFC' },
-  content: { padding: 16, paddingBottom: 32 },
-  card: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    padding: 18,
-    marginBottom: 14,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-  },
-  title: { fontSize: 18, fontWeight: '800', color: '#0F4C5C', marginBottom: 8 },
-  body: { fontSize: 14, color: '#334155', lineHeight: 21, marginBottom: 12 },
-  muted: { fontSize: 13, color: '#64748B', marginBottom: 14 },
-  contactBox: {
-    backgroundColor: '#F0F9FF',
-    borderLeftWidth: 4,
-    borderLeftColor: '#0F4C5C',
-    padding: 12,
-    borderRadius: 8,
-  },
-  contactLabel: { fontSize: 13, fontWeight: '700', color: '#0F4C5C', marginBottom: 4 },
-  contactText: { fontSize: 13.5, color: '#1E293B', lineHeight: 20 },
-  label: { fontSize: 13.5, fontWeight: '600', color: '#1E293B', marginBottom: 6 },
-  input: {
-    borderWidth: 1,
-    borderColor: '#CBD5E1',
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 14.5,
-    marginBottom: 12,
-    backgroundColor: '#FFFFFF',
-  },
-  primaryBtn: {
-    backgroundColor: '#0F4C5C',
-    paddingVertical: 13,
-    borderRadius: 10,
-    alignItems: 'center',
-  },
-  btnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 15 },
+  screen: { flex: 1, backgroundColor: '#F4F7F9' },
+  body: { padding: 16 },
+  card: { backgroundColor: '#FFFFFF', borderRadius: 12, padding: 16, marginBottom: 14, borderWidth: 1, borderColor: '#DCE3EA' },
+  title: { fontSize: 17, fontWeight: 'bold', color: '#0F4C5C', marginBottom: 8 },
+  text: { fontSize: 13.5, color: '#334155', lineHeight: 20, marginBottom: 10 },
+  contact: { fontSize: 13, color: '#0F4C5C', backgroundColor: '#F0F9FF', padding: 10, borderRadius: 8 },
+  input: { borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 8, padding: 10, fontSize: 14, marginBottom: 10 },
+  btn: { backgroundColor: '#0F4C5C', padding: 12, borderRadius: 8, alignItems: 'center' },
+  btnText: { color: '#FFFFFF', fontWeight: 'bold' },
 });

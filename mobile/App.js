@@ -1,7 +1,5 @@
 // =====================================================================
-// FILE KHOI DONG MOBILE APP (EXPO SDK 58 + REACT NAVIGATION BOTTOM TABS)
-// 4 tab tuong ung 1-1 voi 4 man hinh trong de bai:
-//   1. Trang chu  2. Bang diem (+ Binh luan)  3. Lien he  4. Tai khoan (Dang nhap)
+// FILE CHINH MOBILE APP (4 TAB TUONG UNG 4 MAN HINH DE BAI)
 // =====================================================================
 
 import React, { useEffect, useState } from 'react';
@@ -11,7 +9,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
-import { apiRequest, getSavedToken } from './api';
+import { apiRequest, clearToken, getSavedToken } from './api';
 import HomeScreen from './screens/HomeScreen';
 import StudentScreen from './screens/StudentScreen';
 import ContactScreen from './screens/ContactScreen';
@@ -19,15 +17,10 @@ import LoginScreen from './screens/LoginScreen';
 
 const Tab = createBottomTabNavigator();
 
-function TabIcon({ symbol, focused }) {
-  return <Text style={{ fontSize: 18, opacity: focused ? 1 : 0.55 }}>{symbol}</Text>;
-}
-
 export default function App() {
   const [user, setUser] = useState(null);
   const [selectedCode, setSelectedCode] = useState('HS001');
 
-  // Tu dong khoi phuc phien dang nhap neu da co JWT luu trong expo-secure-store
   useEffect(() => {
     async function restoreSession() {
       const token = await getSavedToken();
@@ -37,9 +30,11 @@ export default function App() {
         if (res.user) {
           setUser(res.user);
           if (res.user.student_code) setSelectedCode(res.user.student_code);
+        } else {
+          await clearToken();
         }
       } catch {
-        // Bo qua neu may chu chua bat hoac token het han
+        // Bo qua neu may chu chua bat
       }
     }
     restoreSession();
@@ -47,11 +42,8 @@ export default function App() {
 
   function handleAuthChange(nextUser) {
     setUser(nextUser);
-    if (nextUser && nextUser.student_code) {
-      setSelectedCode(nextUser.student_code);
-    } else if (nextUser && nextUser.role === 'admin') {
-      setSelectedCode('HS001');
-    }
+    if (nextUser?.student_code) setSelectedCode(nextUser.student_code);
+    else if (nextUser?.role === 'admin') setSelectedCode('HS001');
   }
 
   return (
@@ -62,33 +54,19 @@ export default function App() {
           screenOptions={{
             headerStyle: { backgroundColor: '#0F4C5C' },
             headerTintColor: '#FFFFFF',
-            headerTitleStyle: { fontWeight: '700' },
             tabBarActiveTintColor: '#0F4C5C',
-            tabBarInactiveTintColor: '#64748B',
           }}
         >
           <Tab.Screen
             name="Trang chủ"
-            options={{
-              title: 'THPT Chu Văn An',
-              tabBarIcon: ({ focused }) => <TabIcon symbol="🏠" focused={focused} />,
-            }}
+            options={{ title: 'Quản Lý Điểm Phổ Thông', tabBarIcon: () => <Text>🏠</Text> }}
           >
-            {(props) => (
-              <HomeScreen
-                {...props}
-                user={user}
-                onSelectStudent={setSelectedCode}
-              />
-            )}
+            {(props) => <HomeScreen {...props} user={user} onSelectStudent={setSelectedCode} />}
           </Tab.Screen>
 
           <Tab.Screen
             name="Bảng điểm"
-            options={{
-              title: 'Bảng Điểm & Bình Luận',
-              tabBarIcon: ({ focused }) => <TabIcon symbol="📊" focused={focused} />,
-            }}
+            options={{ title: 'Bảng Điểm & Bình Luận', tabBarIcon: () => <Text>📊</Text> }}
           >
             {(props) => (
               <StudentScreen
@@ -102,28 +80,16 @@ export default function App() {
 
           <Tab.Screen
             name="Liên hệ"
-            options={{
-              title: 'Ý Kiến & Liên Hệ',
-              tabBarIcon: ({ focused }) => <TabIcon symbol="✉️" focused={focused} />,
-            }}
+            options={{ title: 'Ý Kiến & Liên Hệ', tabBarIcon: () => <Text>✉️</Text> }}
           >
             {(props) => <ContactScreen {...props} user={user} />}
           </Tab.Screen>
 
           <Tab.Screen
             name="Tài khoản"
-            options={{
-              title: user ? `Tài khoản (${user.username})` : 'Đăng Nhập',
-              tabBarIcon: ({ focused }) => <TabIcon symbol="👤" focused={focused} />,
-            }}
+            options={{ title: user ? `Tài khoản (${user.username})` : 'Đăng Nhập', tabBarIcon: () => <Text>👤</Text> }}
           >
-            {(props) => (
-              <LoginScreen
-                {...props}
-                user={user}
-                onAuthChange={handleAuthChange}
-              />
-            )}
+            {(props) => <LoginScreen {...props} user={user} onAuthChange={handleAuthChange} />}
           </Tab.Screen>
         </Tab.Navigator>
       </NavigationContainer>

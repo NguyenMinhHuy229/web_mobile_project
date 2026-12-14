@@ -1,247 +1,98 @@
 <%- include('partials/header') %>
 
-<section class="section" id="admin-page">
-  <div class="container">
-    <div class="page-header">
-      <h1>Trang Quản Trị Hệ Thống</h1>
-      <p>Quản lý lượt truy cập, hồ sơ học sinh, bảng điểm 8 môn, nội dung các trang và kiểm duyệt bình luận.</p>
+<div id="admin-page">
+  <h1>Trang Quản Trị</h1>
+
+  <!-- 1. TONG LUOT XEM TOAN WEBSITE + NUT MO NHANH CAC MA HOC SINH -->
+  <div class="box view-bar">
+    <div>
+      <span class="small">Tổng số lượt xem toàn Website:</span>
+      <strong id="stat-views" class="big-num">0</strong>
     </div>
+    <div id="student-links" class="btn-row"></div>
+  </div>
 
-    <!-- 4 THE THONG KE NOI BAT (GOM TONG LUOT VIEW TOAN WEBSITE) -->
-    <div class="stats-grid" style="margin-bottom:24px;">
-      <div class="stat-card accent">
-        <div class="stat-value" id="stat-views">--</div>
-        <div class="stat-label">Tổng lượt xem toàn Website</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value" id="stat-students">--</div>
-        <div class="stat-label">Tổng số học sinh</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value" id="stat-comments">--</div>
-        <div class="stat-label">Bình luận &amp; đánh giá</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value" id="stat-contacts">--</div>
-        <div class="stat-label">Ý kiến liên hệ</div>
-      </div>
-    </div>
+  <!-- 2. CAP NHAT DIEM MON HOC & CAP NHAT NOI DUNG CAC TRANG -->
+  <div class="grid-2">
+    <div class="box">
+      <h2>Cập Nhật Điểm Môn Học</h2>
+      <form id="grade-form" class="form-stack">
+        <label for="g-student">Học sinh</label>
+        <select id="g-student"></select>
 
-    <!-- THANH CHUYEN TAB QUAN TRI -->
-    <div class="pill-tabs" id="admin-tabs">
-      <button type="button" class="pill-tab active" data-tab="students-section">1. Học sinh</button>
-      <button type="button" class="pill-tab" data-tab="grades-section">2. Nhập / Sửa điểm</button>
-      <button type="button" class="pill-tab" data-tab="content-section">3. Cập nhật nội dung trang</button>
-      <button type="button" class="pill-tab" data-tab="comments-section">4. Quản lý bình luận</button>
-      <button type="button" class="pill-tab" data-tab="contacts-section">5. Ý kiến liên hệ</button>
-    </div>
+        <label for="g-sem">Học kỳ</label>
+        <select id="g-sem">
+          <option value="HK1">Học kỳ 1 (HK1)</option>
+          <option value="HK2">Học kỳ 2 (HK2)</option>
+        </select>
 
-    <!-- TAB 1: QUAN LY HOC SINH -->
-    <div id="students-section" class="admin-panel active">
-      <div class="two-col-grid">
-        <article class="card">
-          <h2 id="student-form-title">Thêm Học Sinh Mới</h2>
-          <p class="text-muted">Khi thêm mới, hệ thống tự tạo luôn tài khoản đăng nhập cho học sinh.</p>
-          <form id="student-form" class="form-stack">
-            <input type="hidden" id="st-edit-mode" value="create">
-            <div class="form-grid-2">
-              <div class="form-group">
-                <label for="st-code">Mã học sinh *</label>
-                <input type="text" id="st-code" placeholder="Ví dụ: HS004" required>
-              </div>
-              <div class="form-group">
-                <label for="st-class">Lớp *</label>
-                <input type="text" id="st-class" placeholder="Ví dụ: 12A1" required>
-              </div>
-            </div>
-            <div class="form-grid-2">
-              <div class="form-group">
-                <label for="st-name">Họ và tên *</label>
-                <input type="text" id="st-name" placeholder="Nguyễn Văn A" required>
-              </div>
-              <div class="form-group">
-                <label for="st-year">Năm học</label>
-                <input type="text" id="st-year" value="2026-2027">
-              </div>
-            </div>
-            <div class="form-group" id="st-pass-wrap">
-              <label for="st-password">Mật khẩu tài khoản (để trống mặc định 123456)</label>
-              <input type="text" id="st-password" placeholder="123456">
-            </div>
-            <div class="form-group">
-              <label for="st-note">Nhận xét giáo viên chủ nhiệm</label>
-              <textarea id="st-note" rows="2" placeholder="Nhận xét hiển thị trên trang bảng điểm của học sinh..."></textarea>
-            </div>
-            <div class="action-row">
-              <button type="submit" class="btn btn-primary" id="st-submit-btn">Thêm Học Sinh</button>
-              <button type="button" class="btn btn-secondary" id="st-cancel-btn" style="display:none;">Hủy sửa</button>
-            </div>
-          </form>
-        </article>
+        <label for="g-sub">Môn học</label>
+        <select id="g-sub">
+          <% subjects.forEach((sub) => { %>
+            <option value="<%= sub %>"><%= sub %></option>
+          <% }) %>
+        </select>
 
-        <article class="card">
-          <h2>Danh Sách Học Sinh</h2>
-          <div class="table-scroll">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Mã HS</th>
-                  <th>Họ tên</th>
-                  <th>Lớp</th>
-                  <th>Thao tác</th>
-                </tr>
-              </thead>
-              <tbody id="admin-students-tbody">
-                <tr><td colspan="4">Đang tải...</td></tr>
-              </tbody>
-            </table>
+        <div class="grid-3">
+          <div>
+            <label for="g-tx">TX (×1)</label>
+            <input type="number" id="g-tx" min="0" max="10" step="0.1" required>
           </div>
-        </article>
-      </div>
-    </div>
-
-    <!-- TAB 2: NHAP / SUA DIEM -->
-    <div id="grades-section" class="admin-panel">
-      <div class="two-col-grid">
-        <article class="card">
-          <h2>Nhập / Cập Nhật Điểm Môn Học</h2>
-          <form id="grade-form" class="form-stack">
-            <div class="form-grid-2">
-              <div class="form-group">
-                <label for="gr-student">Chọn học sinh *</label>
-                <select id="gr-student" required></select>
-              </div>
-              <div class="form-group">
-                <label for="gr-semester">Học kỳ *</label>
-                <select id="gr-semester" required>
-                  <option value="HK1">Học kỳ 1 (HK1)</option>
-                  <option value="HK2">Học kỳ 2 (HK2)</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label for="gr-subject">Môn học (8 môn cố định) *</label>
-              <select id="gr-subject" required>
-                <% subjects.forEach((sub) => { %>
-                  <option value="<%= sub %>"><%= sub %></option>
-                <% }) %>
-              </select>
-            </div>
-
-            <div class="form-grid-3">
-              <div class="form-group">
-                <label for="gr-tx">Thường xuyên (×1)</label>
-                <input type="number" id="gr-tx" min="0" max="10" step="0.1" required>
-              </div>
-              <div class="form-group">
-                <label for="gr-mid">Giữa kỳ (×2)</label>
-                <input type="number" id="gr-mid" min="0" max="10" step="0.1" required>
-              </div>
-              <div class="form-group">
-                <label for="gr-final">Cuối kỳ (×3)</label>
-                <input type="number" id="gr-final" min="0" max="10" step="0.1" required>
-              </div>
-            </div>
-
-            <button type="submit" class="btn btn-primary">Lưu Điểm Môn Học</button>
-          </form>
-        </article>
-
-        <article class="card">
-          <h2>Bảng Điểm Hiện Tại Của Học Sinh Đang Chọn</h2>
-          <div class="table-scroll">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Môn học</th>
-                  <th>TX</th>
-                  <th>GK</th>
-                  <th>CK</th>
-                  <th>ĐTB</th>
-                  <th>Thao tác</th>
-                </tr>
-              </thead>
-              <tbody id="admin-grades-tbody">
-                <tr><td colspan="6">Chọn học sinh để xem bảng điểm.</td></tr>
-              </tbody>
-            </table>
+          <div>
+            <label for="g-mid">GK (×2)</label>
+            <input type="number" id="g-mid" min="0" max="10" step="0.1" required>
           </div>
-        </article>
-      </div>
-    </div>
-
-    <!-- TAB 3: CAP NHAT NOI DUNG CAC TRANG -->
-    <div id="content-section" class="admin-panel">
-      <article class="card">
-        <h2>Cập Nhật Thông Tin Ở Các Trang Nội Dung</h2>
-        <p class="text-muted">Nội dung sửa tại đây được lưu vào MySQL và hiển thị ngay trên Trang chủ, Trang giới thiệu &amp; Mobile App.</p>
-        <form id="content-form" class="form-stack">
-          <div class="form-group">
-            <label for="info-home">Lời giới thiệu trên Trang chủ (/)</label>
-            <textarea id="info-home" rows="3" required></textarea>
+          <div>
+            <label for="g-fin">CK (×3)</label>
+            <input type="number" id="g-fin" min="0" max="10" step="0.1" required>
           </div>
-          <div class="form-group">
-            <label for="info-about">Nội dung giới thiệu trên Trang Giới thiệu (/about)</label>
-            <textarea id="info-about" rows="4" required></textarea>
-          </div>
-          <div class="form-group">
-            <label for="info-contact">Thông tin liên hệ nhà trường (/about &amp; Mobile)</label>
-            <textarea id="info-contact" rows="3" required></textarea>
-          </div>
-          <button type="submit" class="btn btn-primary">Lưu Nội Dung Các Trang</button>
-        </form>
-      </article>
-    </div>
-
-    <!-- TAB 4: QUAN LY BINH LUAN -->
-    <div id="comments-section" class="admin-panel">
-      <article class="card">
-        <h2>Danh Sách Bình Luận &amp; Đánh Giá Của Người Dùng</h2>
-        <div class="table-scroll">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Mã HS</th>
-                <th>Người gửi</th>
-                <th>Email</th>
-                <th>Đánh giá</th>
-                <th>Nội dung</th>
-                <th>Thời gian</th>
-                <th>Thao tác</th>
-              </tr>
-            </thead>
-            <tbody id="admin-comments-tbody">
-              <tr><td colspan="7">Đang tải...</td></tr>
-            </tbody>
-          </table>
         </div>
-      </article>
+
+        <button type="submit" class="btn">Lưu điểm</button>
+        <p id="grade-msg" class="msg"></p>
+      </form>
     </div>
 
-    <!-- TAB 5: Y KIEN LIEN HE -->
-    <div id="contacts-section" class="admin-panel">
-      <article class="card">
-        <h2>Danh Sách Ý Kiến Liên Hệ</h2>
-        <div class="table-scroll">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Người gửi</th>
-                <th>Email</th>
-                <th>Nội dung</th>
-                <th>Thời gian</th>
-                <th>Thao tác</th>
-              </tr>
-            </thead>
-            <tbody id="admin-contacts-tbody">
-              <tr><td colspan="5">Đang tải...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </article>
+    <div class="box">
+      <h2>Cập Nhật Nội Dung Các Trang</h2>
+      <form id="info-form" class="form-stack">
+        <label for="info-home">Nội dung Trang chủ (/)</label>
+        <textarea id="info-home" rows="3" required></textarea>
+
+        <label for="info-about">Nội dung Trang Giới thiệu (/about)</label>
+        <textarea id="info-about" rows="3" required></textarea>
+
+        <label for="info-contact">Thông tin liên hệ (/about)</label>
+        <textarea id="info-contact" rows="2" required></textarea>
+
+        <button type="submit" class="btn">Lưu nội dung trang</button>
+        <p id="info-msg" class="msg"></p>
+      </form>
     </div>
   </div>
-</section>
+
+  <!-- 3. DANH SACH & XOA BINH LUAN (MA HS LA NUT BAM SANG BANG DIEM TUONG UNG) -->
+  <div class="box">
+    <h2>Danh Sách &amp; Xóa Bình Luận Của Người Dùng</h2>
+    <p id="admin-comment-msg" class="msg"></p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Mã HS (Bấm xem điểm)</th>
+            <th>Người gửi</th>
+            <th>Email</th>
+            <th>Đánh giá</th>
+            <th>Nội dung</th>
+            <th>Xóa</th>
+          </tr>
+        </thead>
+        <tbody id="admin-comments-tbody">
+          <tr><td colspan="6">Đang tải bình luận...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
 
 <%- include('partials/footer', { pageScript: '/admin.js' }) %>
