@@ -5,22 +5,26 @@ document.addEventListener('DOMContentLoaded', () => {
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const username = document.getElementById('username').value.trim();
-    const password = document.getElementById('password').value;
 
-    try {
-      const res = await window.App.apiFetch('/api/login', {
-        method: 'POST',
-        body: JSON.stringify({ username: username, password: password }),
-      });
+    const res = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: document.getElementById('username').value.trim(),
+        password: document.getElementById('password').value,
+      }),
+    });
+    const data = await res.json();
 
-      if (res.user.role === 'admin') {
-        window.location.href = '/admin';
-      } else {
-        window.location.href = '/student/' + encodeURIComponent(res.user.student_code);
-      }
-    } catch (err) {
-      window.App.setMessage('login-msg', err.message, true);
+    if (!data.ok) {
+      showMsg('login-msg', data.message, true);
+      return;
+    }
+
+    if (data.user.role === 'admin') {
+      window.location.href = '/admin';
+    } else {
+      window.location.href = '/student/' + data.user.student_code;
     }
   });
 });

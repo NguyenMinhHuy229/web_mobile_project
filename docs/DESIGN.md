@@ -14,7 +14,7 @@
    - Chỉ dùng thẻ HTML cơ bản (`div`, `header`, `nav`, `main`, `section`, `footer`, `h1`–`h3`, `p`, `a`, `table`, `form`, `input`, `select`, `textarea`, `button`…).
    - Code JS viết từng bước rõ ràng (`for`, `if / else`), không viết gộp nhiều hàm/toán tử phức tạp trong 1 dòng.
 3. **Bảo mật thật ở Backend (đúng Slide 54–58, 85, 88 bài `05` và Slide 16–19 bài `11`):**
-   - Mật khẩu mã hóa `crypto.scrypt` + salt; phân biệt 2 vai trò `admin` và `user` bằng **Session** (Web) + **JWT trong `expo-secure-store`** (Mobile); chặn xem trộm điểm bạn khác (IDOR).
+   - Mật khẩu mã hóa SHA-256 (`crypto.createHash('sha256')` / MySQL `SHA2`); phân biệt 2 vai trò `admin` và `user` bằng **Session** (Web) + **JWT trong `expo-secure-store`** (Mobile); chặn xem trộm điểm bạn khác (IDOR).
 
 ---
 
@@ -28,9 +28,9 @@ final_project/
 ├── server/                        # Backend Express + MySQL + 5 trang HTML thuần (15 file code + 1 file test)
 │   ├── server.js                  # Chạy Express, Session, phục vụ 5 trang HTML (có đếm view + check quyền) & gắn /api
 │   ├── db.js                      # Kết nối MySQL, 8 môn cố định, hàm tính ĐTB & xếp loại
-│   ├── auth.js                    # Hash mật khẩu (scrypt), JWT, phân quyền & chặn IDOR
-│   ├── database.sql               # Tạo CSDL & 6 bảng MySQL
-│   ├── seed.js                    # Nạp dữ liệu mẫu (1 admin + 3 học sinh HS001..HS003)
+│   ├── auth.js                    # Băm mật khẩu (SHA-256), JWT, phân quyền & chặn IDOR
+│   ├── database.sql               # Tạo CSDL, 7 bảng MySQL & sẵn dữ liệu mẫu
+│   ├── seed.js                    # Chạy database.sql (25 dòng gọn)
 │   ├── routes/api.js              # Toàn bộ REST API (/api/*) dùng chung cho Web & Mobile
 │   ├── public/
 │   │   ├── index.html             # 1. Trang chủ + Popup quảng cáo 1 phút (chỉ nút Đóng + cookie)
