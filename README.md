@@ -1,6 +1,6 @@
 # Hệ Thống Quản Lý Điểm Trường Phổ Thông (Website + Mobile App)
 
-Dự án gồm **Website (Express + EJS + MySQL)** và **Mobile App (React Native — Expo Go SDK 58)** viết ngắn gọn, dễ đọc, bám sát 100% yêu cầu trong `ref/Yeu cau BTL.pdf` và kiến thức trong bộ slide `ref/slides/`.
+Dự án gồm **Website (Express + HTML/CSS/JS thuần + MySQL)** và **Mobile App (React Native — Expo Go SDK 58)** viết ngắn gọn, dễ đọc từng dòng, bám sát 100% yêu cầu trong `ref/Yeu cau BTL.pdf` và kiến thức trong bộ slide `ref/slides/`.
 
 > **Khi bảo vệ với thầy:** Mở [docs/CODE_MAP.md](docs/CODE_MAP.md) để tra nhanh *"muốn sửa chỗ nào → mở đúng file nào"*.
 

@@ -15,10 +15,22 @@ export default function StudentScreen({ navigation, user, selectedCode, onSelect
   const [content, setContent] = useState('');
   const [sending, setSending] = useState(false);
 
-  const activeCode = user ? (user.role === 'admin' ? selectedCode || 'HS001' : user.student_code) : null;
+  // Xac dinh ma hoc sinh can xem
+  let activeCode = null;
+  if (user) {
+    if (user.role === 'admin') {
+      activeCode = selectedCode || 'HS001';
+    } else {
+      activeCode = user.student_code;
+    }
+  }
 
   useEffect(() => {
-    setAuthorName(user?.full_name || '');
+    if (user) {
+      setAuthorName(user.full_name || '');
+    } else {
+      setAuthorName('');
+    }
     setAuthorEmail('');
   }, [user?.username, user?.full_name]);
 
@@ -28,24 +40,34 @@ export default function StudentScreen({ navigation, user, selectedCode, onSelect
       setStudents([]);
       return;
     }
+
     setLoading(true);
     try {
       let targetCode = activeCode;
+
       if (user.role === 'admin') {
         const listRes = await apiRequest('/api/admin/students');
         const list = listRes.students || [];
         setStudents(list);
-        if (!list.length) {
+
+        if (list.length === 0) {
           setData(null);
           return;
         }
-        if (!list.some((s) => s.student_code === targetCode)) {
+
+        // Kiem tra ma dang chon co ton tai trong danh sach khong
+        let exists = false;
+        for (let i = 0; i < list.length; i++) {
+          if (list[i].student_code === targetCode) exists = true;
+        }
+        if (!exists) {
           targetCode = list[0].student_code;
           onSelectStudent(targetCode);
         }
       }
+
       if (!targetCode) return;
-      const res = await apiRequest(`/api/students/${encodeURIComponent(targetCode)}`);
+      const res = await apiRequest('/api/students/' + encodeURIComponent(targetCode));
       setData(res);
     } catch (err) {
       Alert.alert('Lỗi', err.message);
@@ -63,16 +85,18 @@ export default function StudentScreen({ navigation, user, selectedCode, onSelect
       Alert.alert('Thiếu thông tin', 'Vui lòng nhập đầy đủ tên, email và nội dung.');
       return;
     }
+
     setSending(true);
     try {
-      const res = await apiRequest(`/api/students/${encodeURIComponent(activeCode)}/comments`, {
+      const body = {
+        author_name: authorName.trim(),
+        author_email: authorEmail.trim(),
+        rating: rating,
+        content: content.trim(),
+      };
+      const res = await apiRequest('/api/students/' + encodeURIComponent(activeCode) + '/comments', {
         method: 'POST',
-        body: JSON.stringify({
-          author_name: authorName.trim(),
-          author_email: authorEmail.trim(),
-          rating,
-          content: content.trim(),
-        }),
+        body: JSON.stringify(body),
       });
       Alert.alert('Thành công', res.message);
       setContent('');
@@ -95,8 +119,8 @@ export default function StudentScreen({ navigation, user, selectedCode, onSelect
     );
   }
 
-  const list = data?.grades?.[semester] || [];
-  const summary = data?.summary?.[semester];
+  const gradeList = data && data.grades ? data.grades[semester] || [] : [];
+  const summary = data && data.summary ? data.summary[semester] : null;
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.body}>
@@ -104,17 +128,20 @@ export default function StudentScreen({ navigation, user, selectedCode, onSelect
         <View style={styles.card}>
           <Text style={styles.label}>Chọn mã học sinh (Quản trị):</Text>
           <View style={styles.rowWrap}>
-            {students.map((s) => (
-              <TouchableOpacity
-                key={s.student_code}
-                style={[styles.chip, s.student_code === activeCode && styles.chipActive]}
-                onPress={() => onSelectStudent(s.student_code)}
-              >
-                <Text style={s.student_code === activeCode ? styles.chipTextActive : styles.chipText}>
-                  {s.student_code}
-                </Text>
-              </TouchableOpacity>
-            ))}
+            {students.map((s) => {
+              const isSelected = s.student_code === activeCode;
+              return (
+                <TouchableOpacity
+                  key={s.student_code}
+                  style={[styles.chip, isSelected && styles.chipActive]}
+                  onPress={() => onSelectStudent(s.student_code)}
+                >
+                  <Text style={isSelected ? styles.chipTextActive : styles.chipText}>
+                    {s.student_code}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
           </View>
         </View>
       ) : null}
@@ -128,17 +155,20 @@ export default function StudentScreen({ navigation, user, selectedCode, onSelect
             <Text style={styles.muted}>Lớp: {data.student.class_name} • Năm học: {data.student.school_year}</Text>
 
             <View style={styles.rowWrap}>
-              {['HK1', 'HK2'].map((sem) => (
-                <TouchableOpacity
-                  key={sem}
-                  style={[styles.chip, semester === sem && styles.chipActive]}
-                  onPress={() => setSemester(sem)}
-                >
-                  <Text style={semester === sem ? styles.chipTextActive : styles.chipText}>
-                    {sem === 'HK1' ? 'Học kỳ 1' : 'Học kỳ 2'}
-                  </Text>
-                </TouchableOpacity>
-              ))}
+              {['HK1', 'HK2'].map((sem) => {
+                const isSelected = semester === sem;
+                return (
+                  <TouchableOpacity
+                    key={sem}
+                    style={[styles.chip, isSelected && styles.chipActive]}
+                    onPress={() => setSemester(sem)}
+                  >
+                    <Text style={isSelected ? styles.chipTextActive : styles.chipText}>
+                      {sem === 'HK1' ? 'Học kỳ 1' : 'Học kỳ 2'}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
             </View>
 
             <View style={styles.tHead}>
@@ -148,7 +178,8 @@ export default function StudentScreen({ navigation, user, selectedCode, onSelect
               <Text style={styles.th}>CK</Text>
               <Text style={styles.th}>ĐTB</Text>
             </View>
-            {list.map((g) => (
+
+            {gradeList.map((g) => (
               <View key={g.id} style={styles.tRow}>
                 <Text style={[styles.td, { flex: 2, textAlign: 'left', fontWeight: '600' }]}>{g.subject_name}</Text>
                 <Text style={styles.td}>{g.tx_score.toFixed(1)}</Text>
@@ -165,7 +196,6 @@ export default function StudentScreen({ navigation, user, selectedCode, onSelect
             ) : null}
           </View>
 
-          {/* Chi hoc sinh (user) moi hien form gui binh luan & danh gia */}
           {user.role === 'user' ? (
             <View style={styles.card}>
               <Text style={styles.title}>Gửi Bình Luận &amp; Đánh Giá</Text>

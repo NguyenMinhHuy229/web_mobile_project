@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bảng điểm học sinh — Quản Lý Điểm Trường Phổ Thông</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-row">
+      <a href="/" class="brand">Quản Lý Điểm Trường Phổ Thông</a>
+      <button type="button" id="menu-btn" class="menu-btn">Menu</button>
+      <nav id="main-nav" class="main-nav" data-page="student"></nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="student-page">
+      <div class="top-bar">
+        <div>
+          <h1 id="student-heading">Bảng Điểm Học Sinh</h1>
+          <p id="student-info" class="small">Đang tải thông tin...</p>
+        </div>
+
+        <!-- Chi hien khi dang nhap bang admin -->
+        <div id="admin-controls" class="btn-row" style="display: none;">
+          <label for="student-switcher"><strong>Đổi mã HS:</strong></label>
+          <select id="student-switcher"></select>
+          <a href="/admin" class="btn btn-light">Về Quản trị</a>
+        </div>
+      </div>
+
+      <!-- Bo cuc: >1200px 2 cot song song | <=1200px xep doc 1 cot -->
+      <div class="student-grid">
+        <div class="box">
+          <div class="top-bar">
+            <h2>Bảng Điểm 8 Môn</h2>
+            <div class="btn-row">
+              <button type="button" class="btn btn-sm sem-btn active" data-sem="HK1">Học kỳ 1</button>
+              <button type="button" class="btn btn-sm btn-light sem-btn" data-sem="HK2">Học kỳ 2</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table id="grade-table">
+              <thead>
+                <tr>
+                  <th>Môn học</th>
+                  <th>TX (×1)</th>
+                  <th>GK (×2)</th>
+                  <th>CK (×3)</th>
+                  <th>ĐTB</th>
+                </tr>
+              </thead>
+              <tbody id="grade-tbody">
+                <tr><td colspan="5">Đang tải điểm...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p id="grade-summary" class="summary-line"></p>
+        </div>
+
+        <div class="box">
+          <h2>Bình Luận &amp; Đánh Giá</h2>
+
+          <!-- Form binh luan: chi hien voi hoc sinh (user), an voi admin -->
+          <div id="comment-form-wrap" style="display: none;">
+            <form id="comment-form" class="form-stack">
+              <label for="c-name">Tên người gửi</label>
+              <input type="text" id="c-name" required>
+
+              <label for="c-email">Email</label>
+              <input type="email" id="c-email" placeholder="tenban@school.edu.vn" required>
+
+              <label for="c-rating">Điểm đánh giá (1 – 5 sao)</label>
+              <select id="c-rating">
+                <option value="5">5 sao — Rất hài lòng</option>
+                <option value="4">4 sao — Hài lòng</option>
+                <option value="3">3 sao — Bình thường</option>
+                <option value="2">2 sao — Cần xem lại</option>
+                <option value="1">1 sao — Cần phúc khảo</option>
+              </select>
+
+              <label for="c-content">Nội dung bình luận</label>
+              <textarea id="c-content" rows="3" placeholder="Nhập góp ý hoặc thắc mắc về điểm..." required></textarea>
+
+              <button type="submit" class="btn">Gửi bình luận &amp; đánh giá</button>
+              <p id="comment-msg" class="msg"></p>
+            </form>
+            <hr>
+          </div>
+
+          <p id="admin-note" class="notice" style="display: none;">
+            Bạn đang xem với quyền Quản trị viên. Vào <a href="/admin">Trang quản trị</a> để xóa bình luận.
+          </p>
+
+          <h3>Các bình luận công khai (<span id="comment-count">0</span>)</h3>
+          <div id="comment-list">Đang tải bình luận...</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Hệ Thống Quản Lý Điểm Trường Phổ Thông — Năm học 2026 – 2027</p>
+    </div>
+  </footer>
+
+  <script src="/common.js"></script>
+  <script src="/student.js"></script>
+</body>
+</html>

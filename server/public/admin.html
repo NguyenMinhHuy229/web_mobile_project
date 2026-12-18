@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trang Quản Trị — Quản Lý Điểm Trường Phổ Thông</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-row">
+      <a href="/" class="brand">Quản Lý Điểm Trường Phổ Thông</a>
+      <button type="button" id="menu-btn" class="menu-btn">Menu</button>
+      <nav id="main-nav" class="main-nav" data-page="admin"></nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="admin-page">
+      <h1>Trang Quản Trị</h1>
+
+      <!-- 1. TONG LUOT XEM TOAN WEBSITE + NUT MO NHANH CAC MA HOC SINH -->
+      <div class="box view-bar">
+        <div>
+          <span class="small">Tổng số lượt xem toàn Website:</span>
+          <strong id="stat-views" class="big-num">0</strong>
+        </div>
+        <div id="student-links" class="btn-row"></div>
+      </div>
+
+      <!-- 2. CAP NHAT DIEM MON HOC & CAP NHAT NOI DUNG CAC TRANG -->
+      <div class="grid-2">
+        <div class="box">
+          <h2>Cập Nhật Điểm Môn Học</h2>
+          <form id="grade-form" class="form-stack">
+            <label for="g-student">Học sinh</label>
+            <select id="g-student"></select>
+
+            <label for="g-sem">Học kỳ</label>
+            <select id="g-sem">
+              <option value="HK1">Học kỳ 1 (HK1)</option>
+              <option value="HK2">Học kỳ 2 (HK2)</option>
+            </select>
+
+            <label for="g-sub">Môn học</label>
+            <select id="g-sub"></select>
+
+            <div class="grid-3">
+              <div>
+                <label for="g-tx">TX (×1)</label>
+                <input type="number" id="g-tx" min="0" max="10" step="0.1" required>
+              </div>
+              <div>
+                <label for="g-mid">GK (×2)</label>
+                <input type="number" id="g-mid" min="0" max="10" step="0.1" required>
+              </div>
+              <div>
+                <label for="g-fin">CK (×3)</label>
+                <input type="number" id="g-fin" min="0" max="10" step="0.1" required>
+              </div>
+            </div>
+
+            <button type="submit" class="btn">Lưu điểm</button>
+            <p id="grade-msg" class="msg"></p>
+          </form>
+        </div>
+
+        <div class="box">
+          <h2>Cập Nhật Nội Dung Các Trang</h2>
+          <form id="info-form" class="form-stack">
+            <label for="info-home">Nội dung Trang chủ (/)</label>
+            <textarea id="info-home" rows="3" required></textarea>
+
+            <label for="info-about">Nội dung Trang Giới thiệu (/about)</label>
+            <textarea id="info-about" rows="3" required></textarea>
+
+            <label for="info-contact">Thông tin liên hệ (/about)</label>
+            <textarea id="info-contact" rows="2" required></textarea>
+
+            <button type="submit" class="btn">Lưu nội dung trang</button>
+            <p id="info-msg" class="msg"></p>
+          </form>
+        </div>
+      </div>
+
+      <!-- 3. DANH SACH & XOA BINH LUAN (MA HS LA NUT BAM SANG BANG DIEM TUONG UNG) -->
+      <div class="box">
+        <h2>Danh Sách &amp; Xóa Bình Luận Của Người Dùng</h2>
+        <p id="admin-comment-msg" class="msg"></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Mã HS (Bấm xem điểm)</th>
+                <th>Người gửi</th>
+                <th>Email</th>
+                <th>Đánh giá</th>
+                <th>Nội dung</th>
+                <th>Xóa</th>
+              </tr>
+            </thead>
+            <tbody id="admin-comments-tbody">
+              <tr><td colspan="6">Đang tải bình luận...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Hệ Thống Quản Lý Điểm Trường Phổ Thông — Năm học 2026 – 2027</p>
+    </div>
+  </footer>
+
+  <script src="/common.js"></script>
+  <script src="/admin.js"></script>
+</body>
+</html>

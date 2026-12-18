@@ -1,9 +1,10 @@
 const path = require('path');
 const mysql = require('mysql2/promise');
 
+// Nap thong tin ket noi MySQL tu file .env
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 
-// 8 mon hoc pho thong co dinh
+// Danh sach 8 mon pho thong co dinh
 const FIXED_SUBJECTS = [
   'Toán học',
   'Ngữ văn',
@@ -15,7 +16,7 @@ const FIXED_SUBJECTS = [
   'Tin học',
 ];
 
-// Ket noi MySQL bang mysql2/promise (theo Slide 61 bai 05)
+// Tao ket noi MySQL (theo Slide 61 bai 05. Server-Side Development)
 const pool = mysql.createPool({
   host: process.env.DB_HOST || 'localhost',
   port: Number(process.env.DB_PORT || 3306),
@@ -26,18 +27,34 @@ const pool = mysql.createPool({
   allowPublicKeyRetrieval: true,
 });
 
-// Tinh diem trung binh mon: (TX x1 + GK x2 + CK x3) / 6
+// Tinh diem trung binh mon: (TX * 1 + GK * 2 + CK * 3) / 6
 function calcSubjectAvg(tx, midterm, finalScore) {
-  return Number(((Number(tx) + Number(midterm) * 2 + Number(finalScore) * 3) / 6).toFixed(2));
+  const diemTx = Number(tx);
+  const diemGk = Number(midterm);
+  const diemCk = Number(finalScore);
+  const tong = diemTx + diemGk * 2 + diemCk * 3;
+  const trungBinh = tong / 6;
+  return Number(trungBinh.toFixed(2));
 }
 
 // Xep loai hoc luc theo diem trung binh
 function classifyAverage(avg) {
-  const n = Number(avg);
-  if (n >= 8.0) return 'Tốt';
-  if (n >= 6.5) return 'Khá';
-  if (n >= 5.0) return 'Đạt';
+  const diem = Number(avg);
+  if (diem >= 8.0) {
+    return 'Tốt';
+  }
+  if (diem >= 6.5) {
+    return 'Khá';
+  }
+  if (diem >= 5.0) {
+    return 'Đạt';
+  }
   return 'Chưa đạt';
 }
 
-module.exports = { pool, FIXED_SUBJECTS, calcSubjectAvg, classifyAverage };
+module.exports = {
+  pool,
+  FIXED_SUBJECTS,
+  calcSubjectAvg,
+  classifyAverage,
+};

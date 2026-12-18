@@ -2,9 +2,9 @@
 
 ## RESUME HEADER
 
-- **Active Checkpoint:** `COMPLETED (Bản Tối Giản)`
+- **Active Checkpoint:** `COMPLETED (HTML Thuần — Code Đơn Giản Từng Dòng)`
 - **Status:** `COMPLETED`
-- **Last Verified Step:** Đã tối giản toàn bộ Web + Mobile theo yêu cầu người dùng (code ngắn ~55%, chỉ dùng thẻ HTML/CSS/JS cơ bản trong bài giảng, bỏ tên trường thật, ẩn form bình luận với admin, bỏ 5 tab ở `/admin`, nút Mã HS ở danh sách bình luận mở thẳng `/student/:code`, bỏ ô IP khỏi Màn hình chính Mobile).
+- **Last Verified Step:** Đã bỏ hoàn toàn EJS (chuyển sang 5 file `.html` thuần trong `server/public/`), viết lại toàn bộ JS/Node theo kiểu mỗi dòng 1 việc đơn giản (`for`, `if/else`), vẫn giữ bảo mật Session/JWT & chống IDOR ở server.
 - **Next Exact Action:** Người dùng review & chạy thử (`cd server && npm start`, `cd mobile && npx expo start`).
 - **Environment Notes:** Node `v24.22.1`, MySQL 8.0 (`MySQL80`), Expo SDK `58`, nhánh Git `feat/school-grade-portal`.
 
@@ -39,3 +39,4 @@
 | :--- | :---: | :--- |
 | 2026-12-13 | CP0 → CP7 | Khởi tạo và hoàn thiện bản đầu tiên trên nhánh `feat/school-grade-portal`, qua reviewer độc lập và pass 16/16 test. |
 | 2026-12-14 | Refactor tối giản | Tối giản mạnh toàn bộ code theo góp ý người dùng: chỉ dùng thẻ HTML cơ bản trong bài giảng (bỏ `aria-*`, `role`, `<svg>`, `<article>`, `<aside>`), bỏ tên trường thật, rút gọn `style.css` (~115 dòng), gộp API vào `routes/api.js`, ẩn form đánh giá với `admin`, rút gọn `/admin` về 1 trang (không 5 tab, Mã HS trong bảng bình luận là nút bấm sang `/student/:code`), bỏ ô IP khỏi Màn hình chính Mobile và xóa file mẫu thừa. |
+| 2026-12-18 | Chuyển sang HTML thuần | Bỏ hoàn toàn EJS (`views/`, `routes/pages.js`, gói `ejs`), chuyển sang 5 file `.html` thuần trong `server/public/` và viết lại toàn bộ code JS/Node theo kiểu mỗi dòng 1 việc đơn giản (`for`, `if/else`), giữ nguyên Session/JWT & chống IDOR ở server. |

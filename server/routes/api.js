@@ -10,17 +10,32 @@ const {
 
 const router = express.Router();
 
-function isValidScore(v) {
-  if (v === null || v === undefined || typeof v === 'boolean' || typeof v === 'object') return false;
-  if (typeof v === 'string' && v.trim() === '') return false;
-  const n = Number(v);
-  return Number.isFinite(n) && n >= 0 && n <= 10;
+// Kiem tra diem nhap vao co phai so hop le tu 0 den 10 khong
+function isValidScore(value) {
+  if (value === null || value === undefined) return false;
+  if (typeof value === 'boolean' || typeof value === 'object') return false;
+  if (typeof value === 'string' && value.trim() === '') return false;
+
+  const num = Number(value);
+  if (Number.isNaN(num) || !Number.isFinite(num)) return false;
+  if (num < 0 || num > 10) return false;
+  return true;
 }
 
-function summarize(list) {
-  if (!list.length) return { avg: null, rank: 'Chưa có điểm' };
-  const avg = Number((list.reduce((s, x) => s + x.avg_score, 0) / list.length).toFixed(2));
-  return { avg, rank: classifyAverage(avg) };
+// Tinh diem trung binh va xep loai cua 1 hoc ky
+function summarizeSemester(gradeList) {
+  if (gradeList.length === 0) {
+    return { avg: null, rank: 'Chưa có điểm' };
+  }
+
+  let total = 0;
+  for (let i = 0; i < gradeList.length; i++) {
+    total = total + gradeList[i].avg_score;
+  }
+
+  const avg = Number((total / gradeList.length).toFixed(2));
+  const rank = classifyAverage(avg);
+  return { avg: avg, rank: rank };
 }
 
 // =====================================================================
@@ -30,7 +45,8 @@ function summarize(list) {
 router.post('/login', async (req, res) => {
   const username = String(req.body.username || '').trim();
   const password = String(req.body.password || '');
-  if (!username || !password) {
+
+  if (username === '' || password === '') {
     return res.status(400).json({ ok: false, message: 'Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.' });
   }
 
@@ -39,26 +55,39 @@ router.post('/login', async (req, res) => {
       'SELECT id, username, password_hash, full_name, role, student_code FROM users WHERE username = ?',
       [username]
     );
-    if (!rows.length || !verifyPassword(password, rows[0].password_hash)) {
+
+    if (rows.length === 0) {
+      return res.status(401).json({ ok: false, message: 'Sai tên đăng nhập hoặc mật khẩu.' });
+    }
+
+    const found = rows[0];
+    const isMatch = verifyPassword(password, found.password_hash);
+    if (!isMatch) {
       return res.status(401).json({ ok: false, message: 'Sai tên đăng nhập hoặc mật khẩu.' });
     }
 
     const user = {
-      id: rows[0].id,
-      username: rows[0].username,
-      full_name: rows[0].full_name,
-      role: rows[0].role,
-      student_code: rows[0].student_code || null,
+      id: found.id,
+      username: found.username,
+      full_name: found.full_name,
+      role: found.role,
+      student_code: found.student_code || null,
     };
+
+    // Luu Session cho Web va tao JWT cho Mobile App
     req.session.user = user;
-    return res.json({ ok: true, token: signToken(user), user });
-  } catch {
+    const token = signToken(user);
+
+    return res.json({ ok: true, token: token, user: user });
+  } catch (err) {
     return res.status(500).json({ ok: false, message: 'Lỗi máy chủ khi đăng nhập.' });
   }
 });
 
 router.post('/logout', (req, res) => {
-  if (!req.session) return res.json({ ok: true });
+  if (!req.session) {
+    return res.json({ ok: true });
+  }
   req.session.destroy(() => {
     res.clearCookie('connect.sid');
     return res.json({ ok: true });
@@ -66,20 +95,26 @@ router.post('/logout', (req, res) => {
 });
 
 router.get('/me', async (req, res) => {
-  if (!req.user) return res.json({ ok: true, user: null });
+  if (!req.user) {
+    return res.json({ ok: true, user: null });
+  }
+
   try {
     const [rows] = await pool.query(
       'SELECT id, username, full_name, role, student_code FROM users WHERE id = ?',
       [req.user.id]
     );
-    if (!rows.length) {
+    if (rows.length === 0) {
       if (req.session) req.session.user = null;
       return res.json({ ok: true, user: null });
     }
+
     const user = rows[0];
-    if (req.session && req.session.user) req.session.user = user;
-    return res.json({ ok: true, user });
-  } catch {
+    if (req.session && req.session.user) {
+      req.session.user = user;
+    }
+    return res.json({ ok: true, user: user });
+  } catch (err) {
     return res.status(500).json({ ok: false, message: 'Lỗi kiểm tra phiên đăng nhập.' });
   }
 });
@@ -94,18 +129,21 @@ router.get('/info', async (req, res) => {
       "SELECT info_key, info_value FROM site_info WHERE info_key IN ('home_intro', 'about_intro', 'contact_info')"
     );
     const info = { home_intro: '', about_intro: '', contact_info: '' };
-    for (const r of rows) info[r.info_key] = r.info_value;
-    return res.json({ ok: true, info, subjects: FIXED_SUBJECTS });
-  } catch {
+    for (let i = 0; i < rows.length; i++) {
+      info[rows[i].info_key] = rows[i].info_value;
+    }
+    return res.json({ ok: true, info: info, subjects: FIXED_SUBJECTS });
+  } catch (err) {
     return res.status(500).json({ ok: false, message: 'Không tải được thông tin trang.' });
   }
 });
 
 router.post('/contacts', async (req, res) => {
-  const sender_name = String(req.body.sender_name || '').trim();
+  const senderName = String(req.body.sender_name || '').trim();
   const email = String(req.body.email || '').trim();
   const message = String(req.body.message || '').trim();
-  if (!sender_name || !email || !message) {
+
+  if (senderName === '' || email === '' || message === '') {
     return res.status(400).json({ ok: false, message: 'Vui lòng điền đầy đủ họ tên, email và nội dung.' });
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -115,10 +153,14 @@ router.post('/contacts', async (req, res) => {
   try {
     const [result] = await pool.query(
       'INSERT INTO contacts (sender_name, email, message) VALUES (?, ?, ?)',
-      [sender_name, email, message]
+      [senderName, email, message]
     );
-    return res.status(201).json({ ok: true, id: result.insertId, message: 'Đã gửi ý kiến liên hệ thành công!' });
-  } catch {
+    return res.status(201).json({
+      ok: true,
+      id: result.insertId,
+      message: 'Đã gửi ý kiến liên hệ thành công!',
+    });
+  } catch (err) {
     return res.status(500).json({ ok: false, message: 'Lỗi lưu ý kiến liên hệ.' });
   }
 });
@@ -129,9 +171,10 @@ router.post('/contacts', async (req, res) => {
 
 router.get('/students/:code', requireAuth, requireStudentAccess, async (req, res) => {
   const code = String(req.params.code || '').trim();
+
   try {
     const [students] = await pool.query('SELECT * FROM students WHERE student_code = ?', [code]);
-    if (!students.length) {
+    if (students.length === 0) {
       return res.status(404).json({ ok: false, message: 'Không tìm thấy học sinh.' });
     }
 
@@ -139,9 +182,11 @@ router.get('/students/:code', requireAuth, requireStudentAccess, async (req, res
       'SELECT id, semester, subject_name, tx_score, midterm_score, final_score FROM grades WHERE student_code = ?',
       [code]
     );
+
     const grades = { HK1: [], HK2: [] };
-    for (const g of gradeRows) {
-      grades[g.semester].push({
+    for (let i = 0; i < gradeRows.length; i++) {
+      const g = gradeRows[i];
+      const item = {
         id: g.id,
         semester: g.semester,
         subject_name: g.subject_name,
@@ -149,11 +194,13 @@ router.get('/students/:code', requireAuth, requireStudentAccess, async (req, res
         midterm_score: Number(g.midterm_score),
         final_score: Number(g.final_score),
         avg_score: calcSubjectAvg(g.tx_score, g.midterm_score, g.final_score),
-      });
+      };
+      grades[g.semester].push(item);
     }
-    for (const sem of ['HK1', 'HK2']) {
-      grades[sem].sort((a, b) => FIXED_SUBJECTS.indexOf(a.subject_name) - FIXED_SUBJECTS.indexOf(b.subject_name));
-    }
+
+    // Sap xep theo thu tu 8 mon pho thong co dinh
+    grades.HK1.sort((a, b) => FIXED_SUBJECTS.indexOf(a.subject_name) - FIXED_SUBJECTS.indexOf(b.subject_name));
+    grades.HK2.sort((a, b) => FIXED_SUBJECTS.indexOf(a.subject_name) - FIXED_SUBJECTS.indexOf(b.subject_name));
 
     const [comments] = await pool.query(
       'SELECT id, student_code, author_name, author_email, content, rating, created_at FROM comments WHERE student_code = ? ORDER BY id DESC',
@@ -163,11 +210,14 @@ router.get('/students/:code', requireAuth, requireStudentAccess, async (req, res
     return res.json({
       ok: true,
       student: students[0],
-      grades,
-      summary: { HK1: summarize(grades.HK1), HK2: summarize(grades.HK2) },
-      comments,
+      grades: grades,
+      summary: {
+        HK1: summarizeSemester(grades.HK1),
+        HK2: summarizeSemester(grades.HK2),
+      },
+      comments: comments,
     });
-  } catch {
+  } catch (err) {
     return res.status(500).json({ ok: false, message: 'Lỗi tải bảng điểm.' });
   }
 });
@@ -179,15 +229,15 @@ router.post('/students/:code/comments', requireAuth, requireStudentAccess, async
   }
 
   const code = String(req.params.code || '').trim();
-  const author_name = String(req.body.author_name || '').trim();
-  const author_email = String(req.body.author_email || '').trim();
+  const authorName = String(req.body.author_name || '').trim();
+  const authorEmail = String(req.body.author_email || '').trim();
   const content = String(req.body.content || '').trim();
   const rating = Number(req.body.rating);
 
-  if (!author_name || !author_email || !content) {
+  if (authorName === '' || authorEmail === '' || content === '') {
     return res.status(400).json({ ok: false, message: 'Vui lòng nhập đầy đủ tên, email và nội dung.' });
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(author_email)) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(authorEmail)) {
     return res.status(400).json({ ok: false, message: 'Email không hợp lệ.' });
   }
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
@@ -197,63 +247,79 @@ router.post('/students/:code/comments', requireAuth, requireStudentAccess, async
   try {
     const [result] = await pool.query(
       'INSERT INTO comments (student_code, author_name, author_email, content, rating) VALUES (?, ?, ?, ?, ?)',
-      [code, author_name, author_email, content, rating]
+      [code, authorName, authorEmail, content, rating]
     );
-    const [[comment]] = await pool.query('SELECT * FROM comments WHERE id = ?', [result.insertId]);
-    return res.status(201).json({ ok: true, comment, message: 'Đã gửi bình luận và đánh giá!' });
-  } catch {
+    const [rows] = await pool.query('SELECT * FROM comments WHERE id = ?', [result.insertId]);
+    return res.status(201).json({
+      ok: true,
+      comment: rows[0],
+      message: 'Đã gửi bình luận và đánh giá!',
+    });
+  } catch (err) {
     return res.status(500).json({ ok: false, message: 'Lỗi lưu bình luận.' });
   }
 });
 
 // =====================================================================
-// 4. API QUAN TRI (CHI ADMIN: TONG VIEW, CAP NHAT DIEM & NOI DUNG, XOA BINH LUAN)
+// 4. API QUAN TRI (CHI ADMIN: TONG VIEW, SUA DIEM, SUA NOI DUNG, XOA BINH LUAN)
 // =====================================================================
 
 router.get('/admin/overview', requireAuth, requireAdmin, async (req, res) => {
   try {
-    const [[v]] = await pool.query("SELECT info_value FROM site_info WHERE info_key = 'total_views'");
+    const [viewRows] = await pool.query("SELECT info_value FROM site_info WHERE info_key = 'total_views'");
     const [students] = await pool.query('SELECT student_code, full_name, class_name FROM students ORDER BY student_code');
     const [comments] = await pool.query('SELECT * FROM comments ORDER BY id DESC');
+
+    let totalViews = 0;
+    if (viewRows.length > 0) {
+      totalViews = Number(viewRows[0].info_value);
+    }
+
     return res.json({
       ok: true,
-      total_views: Number(v ? v.info_value : 0),
-      students,
-      comments,
+      total_views: totalViews,
+      students: students,
+      comments: comments,
     });
-  } catch {
+  } catch (err) {
     return res.status(500).json({ ok: false, message: 'Lỗi tải dữ liệu quản trị.' });
   }
 });
 
 router.get('/admin/students', requireAuth, requireAdmin, async (req, res) => {
   try {
-    const [students] = await pool.query('SELECT student_code, full_name, class_name, school_year FROM students ORDER BY student_code');
-    return res.json({ ok: true, students });
-  } catch {
+    const [students] = await pool.query(
+      'SELECT student_code, full_name, class_name, school_year FROM students ORDER BY student_code'
+    );
+    return res.json({ ok: true, students: students });
+  } catch (err) {
     return res.status(500).json({ ok: false, message: 'Lỗi tải danh sách học sinh.' });
   }
 });
 
 router.post('/admin/grades', requireAuth, requireAdmin, async (req, res) => {
-  const student_code = String(req.body.student_code || '').trim();
+  const studentCode = String(req.body.student_code || '').trim();
   const semester = String(req.body.semester || '').trim();
-  const subject_name = String(req.body.subject_name || '').trim();
-  const { tx_score, midterm_score, final_score } = req.body;
+  const subjectName = String(req.body.subject_name || '').trim();
+  const txScore = req.body.tx_score;
+  const midtermScore = req.body.midterm_score;
+  const finalScore = req.body.final_score;
 
-  if (!student_code || !['HK1', 'HK2'].includes(semester)) {
+  if (studentCode === '' || (semester !== 'HK1' && semester !== 'HK2')) {
     return res.status(400).json({ ok: false, message: 'Mã học sinh hoặc học kỳ không hợp lệ.' });
   }
-  if (!FIXED_SUBJECTS.includes(subject_name)) {
+  if (!FIXED_SUBJECTS.includes(subjectName)) {
     return res.status(400).json({ ok: false, message: 'Môn học không nằm trong 8 môn cố định.' });
   }
-  if (!isValidScore(tx_score) || !isValidScore(midterm_score) || !isValidScore(final_score)) {
+  if (!isValidScore(txScore) || !isValidScore(midtermScore) || !isValidScore(finalScore)) {
     return res.status(400).json({ ok: false, message: 'Điểm số phải là số từ 0 đến 10.' });
   }
 
   try {
-    const [st] = await pool.query('SELECT student_code FROM students WHERE student_code = ?', [student_code]);
-    if (!st.length) return res.status(404).json({ ok: false, message: 'Không tìm thấy học sinh.' });
+    const [found] = await pool.query('SELECT student_code FROM students WHERE student_code = ?', [studentCode]);
+    if (found.length === 0) {
+      return res.status(404).json({ ok: false, message: 'Không tìm thấy học sinh.' });
+    }
 
     await pool.query(
       `INSERT INTO grades (student_code, semester, subject_name, tx_score, midterm_score, final_score)
@@ -262,45 +328,59 @@ router.post('/admin/grades', requireAuth, requireAdmin, async (req, res) => {
          tx_score = VALUES(tx_score),
          midterm_score = VALUES(midterm_score),
          final_score = VALUES(final_score)`,
-      [student_code, semester, subject_name, Number(tx_score), Number(midterm_score), Number(final_score)]
+      [studentCode, semester, subjectName, Number(txScore), Number(midtermScore), Number(finalScore)]
     );
+
+    const avg = calcSubjectAvg(txScore, midtermScore, finalScore);
     return res.json({
       ok: true,
-      avg_score: calcSubjectAvg(tx_score, midterm_score, final_score),
-      message: `Đã cập nhật điểm môn ${subject_name} (${semester}) cho ${student_code}.`,
+      avg_score: avg,
+      message: 'Đã cập nhật điểm môn ' + subjectName + ' (' + semester + ') cho ' + studentCode + '.',
     });
-  } catch {
+  } catch (err) {
     return res.status(500).json({ ok: false, message: 'Lỗi lưu điểm.' });
   }
 });
 
 router.put('/admin/info', requireAuth, requireAdmin, async (req, res) => {
-  const keys = ['home_intro', 'about_intro', 'contact_info'];
-  const updates = keys.filter((k) => req.body[k] !== undefined).map((k) => [k, String(req.body[k]).trim()]);
-  if (!updates.length) {
-    return res.status(400).json({ ok: false, message: 'Không có nội dung cần cập nhật.' });
-  }
+  const allowedKeys = ['home_intro', 'about_intro', 'contact_info'];
+  let updatedCount = 0;
+
   try {
-    for (const [k, v] of updates) {
-      await pool.query(
-        'INSERT INTO site_info (info_key, info_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE info_value = VALUES(info_value)',
-        [k, v]
-      );
+    for (let i = 0; i < allowedKeys.length; i++) {
+      const key = allowedKeys[i];
+      if (req.body[key] !== undefined) {
+        const value = String(req.body[key]).trim();
+        await pool.query(
+          'INSERT INTO site_info (info_key, info_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE info_value = VALUES(info_value)',
+          [key, value]
+        );
+        updatedCount = updatedCount + 1;
+      }
+    }
+
+    if (updatedCount === 0) {
+      return res.status(400).json({ ok: false, message: 'Không có nội dung cần cập nhật.' });
     }
     return res.json({ ok: true, message: 'Đã cập nhật nội dung các trang!' });
-  } catch {
+  } catch (err) {
     return res.status(500).json({ ok: false, message: 'Lỗi cập nhật nội dung.' });
   }
 });
 
 router.delete('/admin/comments/:id', requireAuth, requireAdmin, async (req, res) => {
   const id = Number(req.params.id);
-  if (!Number.isInteger(id)) return res.status(400).json({ ok: false, message: 'Mã bình luận không hợp lệ.' });
+  if (!Number.isInteger(id)) {
+    return res.status(400).json({ ok: false, message: 'Mã bình luận không hợp lệ.' });
+  }
+
   try {
     const [result] = await pool.query('DELETE FROM comments WHERE id = ?', [id]);
-    if (!result.affectedRows) return res.status(404).json({ ok: false, message: 'Không tìm thấy bình luận.' });
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ ok: false, message: 'Không tìm thấy bình luận.' });
+    }
     return res.json({ ok: true, message: 'Đã xóa bình luận.' });
-  } catch {
+  } catch (err) {
     return res.status(500).json({ ok: false, message: 'Lỗi xóa bình luận.' });
   }
 });

@@ -203,11 +203,12 @@ test('4. HTML pages: simple basic tags, role UI separation, view counter, respon
 
   const hs1Html = await (await fetch(`${baseUrl}/student/HS001`, { headers: { Cookie: hs1.cookie } })).text();
   assert.match(hs1Html, /id="comment-form"/);
+  assert.match(hs1Html, /id="comment-form-wrap"/);
   assert.equal((await fetch(`${baseUrl}/student/HS002`, { headers: { Cookie: hs1.cookie } })).status, 403);
   assert.equal((await fetch(`${baseUrl}/admin`, { headers: { Cookie: hs1.cookie } })).status, 403);
 
   const adminStudentHtml = await (await fetch(`${baseUrl}/student/HS002`, { headers: { Cookie: admin.cookie } })).text();
-  assert.doesNotMatch(adminStudentHtml, /id="comment-form"/);
+  assert.match(adminStudentHtml, /id="admin-controls"/);
   assert.match(adminStudentHtml, /id="student-switcher"/);
 
   const adminHtml = await (await fetch(`${baseUrl}/admin`, { headers: { Cookie: admin.cookie } })).text();
@@ -216,9 +217,9 @@ test('4. HTML pages: simple basic tags, role UI separation, view counter, respon
   assert.match(adminHtml, /id="info-form"/);
   assert.match(adminHtml, /id="admin-comments-tbody"/);
 
-  // Zero advanced/unwanted tags, zero real school name, zero UI frameworks
+  // Zero EJS tags, zero advanced/unwanted tags, zero real school name, zero UI frameworks
   for (const html of [homeHtml, aboutHtml, hs1Html, adminHtml]) {
-    assert.doesNotMatch(html, /Chu Văn An|aria-|\srole=|<svg|<article|<aside|bootstrap|tailwind|jquery/i);
+    assert.doesNotMatch(html, /<%|Chu Văn An|aria-|\srole=|<svg|<article|<aside|bootstrap|tailwind|jquery/i);
   }
 
   // Responsive 1200px & 800px + 60s popup cookie + escapeHtml XSS

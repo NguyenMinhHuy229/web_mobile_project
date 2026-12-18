@@ -3,109 +3,127 @@ document.addEventListener('DOMContentLoaded', async () => {
   const root = document.getElementById('admin-page');
   if (!root) return;
 
-  const { escapeHtml, setMessage, apiFetch } = window.App;
+  const escapeHtml = window.App.escapeHtml;
+  const setMessage = window.App.setMessage;
+  const apiFetch = window.App.apiFetch;
 
+  // 1. Tai tong luot xem, danh sach hoc sinh va danh sach binh luan
   async function loadAdminData() {
     const data = await apiFetch('/api/admin/overview');
     document.getElementById('stat-views').textContent = String(data.total_views);
 
-    // 3 nut mo nhanh trang bang diem theo tung ma hoc sinh
-    document.getElementById('student-links').innerHTML = data.students
-      .map(
-        (s) =>
-          `<a class="btn btn-sm btn-light" href="/student/${encodeURIComponent(s.student_code)}">${escapeHtml(s.student_code)} (${escapeHtml(s.full_name)})</a>`
-      )
-      .join('');
+    // Cac nut mo nhanh trang bang diem theo ma hoc sinh
+    let linkHtml = '';
+    let selectHtml = '';
+    for (let i = 0; i < data.students.length; i++) {
+      const s = data.students[i];
+      const safeCode = escapeHtml(s.student_code);
+      const safeName = escapeHtml(s.full_name);
+      linkHtml += '<a class="btn btn-sm btn-light" href="/student/' + encodeURIComponent(s.student_code) + '">' + safeCode + ' (' + safeName + ')</a>';
+      selectHtml += '<option value="' + safeCode + '">' + safeCode + ' — ' + safeName + ' (' + escapeHtml(s.class_name) + ')</option>';
+    }
+    document.getElementById('student-links').innerHTML = linkHtml;
 
-    // Dropdown chon hoc sinh khi nhap diem
-    const select = document.getElementById('g-student');
-    const prev = select.value;
-    select.innerHTML = data.students
-      .map(
-        (s) =>
-          `<option value="${escapeHtml(s.student_code)}">${escapeHtml(s.student_code)} — ${escapeHtml(s.full_name)} (${escapeHtml(s.class_name)})</option>`
-      )
-      .join('');
-    if (prev) select.value = prev;
+    const studentSelect = document.getElementById('g-student');
+    const prevValue = studentSelect.value;
+    studentSelect.innerHTML = selectHtml;
+    if (prevValue) studentSelect.value = prevValue;
 
-    // Bang binh luan (cot Ma HS la nut bam chuyen sang trang bang diem cua hoc sinh do)
+    // Bang danh sach binh luan (cot Ma HS la nut bam sang trang bang diem)
     const tbody = document.getElementById('admin-comments-tbody');
-    if (!data.comments.length) {
+    if (data.comments.length === 0) {
       tbody.innerHTML = '<tr><td colspan="6">Chưa có bình luận nào.</td></tr>';
       return;
     }
-    tbody.innerHTML = data.comments
-      .map(
-        (c) => `<tr>
-          <td><a class="btn btn-sm" href="/student/${encodeURIComponent(c.student_code)}">${escapeHtml(c.student_code)}</a></td>
-          <td>${escapeHtml(c.author_name)}</td>
-          <td>${escapeHtml(c.author_email)}</td>
-          <td><span class="stars">${'★'.repeat(c.rating)}</span> (${c.rating}/5)</td>
-          <td>${escapeHtml(c.content)}</td>
-          <td><button type="button" class="btn btn-sm btn-danger" data-del="${c.id}">Xóa</button></td>
-        </tr>`
-      )
-      .join('');
+
+    let rowsHtml = '';
+    for (let i = 0; i < data.comments.length; i++) {
+      const c = data.comments[i];
+      const stars = '★'.repeat(c.rating);
+      rowsHtml += '<tr>';
+      rowsHtml += '<td><a class="btn btn-sm" href="/student/' + encodeURIComponent(c.student_code) + '">' + escapeHtml(c.student_code) + '</a></td>';
+      rowsHtml += '<td>' + escapeHtml(c.author_name) + '</td>';
+      rowsHtml += '<td>' + escapeHtml(c.author_email) + '</td>';
+      rowsHtml += '<td><span class="stars">' + stars + '</span> (' + c.rating + '/5)</td>';
+      rowsHtml += '<td>' + escapeHtml(c.content) + '</td>';
+      rowsHtml += '<td><button type="button" class="btn btn-sm btn-danger" data-del="' + c.id + '">Xóa</button></td>';
+      rowsHtml += '</tr>';
+    }
+    tbody.innerHTML = rowsHtml;
   }
 
-  async function loadSiteInfo() {
+  // 2. Tai 8 mon hoc co dinh va noi dung cac trang hien tai
+  async function loadInfoAndSubjects() {
     const res = await apiFetch('/api/info');
     document.getElementById('info-home').value = res.info.home_intro || '';
     document.getElementById('info-about').value = res.info.about_intro || '';
     document.getElementById('info-contact').value = res.info.contact_info || '';
+
+    let subHtml = '';
+    for (let i = 0; i < res.subjects.length; i++) {
+      const sub = escapeHtml(res.subjects[i]);
+      subHtml += '<option value="' + sub + '">' + sub + '</option>';
+    }
+    document.getElementById('g-sub').innerHTML = subHtml;
   }
 
-  // Luu diem mon hoc
+  // 3. Luu diem mon hoc
   document.getElementById('grade-form').addEventListener('submit', async (e) => {
     e.preventDefault();
+    const body = {
+      student_code: document.getElementById('g-student').value,
+      semester: document.getElementById('g-sem').value,
+      subject_name: document.getElementById('g-sub').value,
+      tx_score: Number(document.getElementById('g-tx').value),
+      midterm_score: Number(document.getElementById('g-mid').value),
+      final_score: Number(document.getElementById('g-fin').value),
+    };
     try {
       const res = await apiFetch('/api/admin/grades', {
         method: 'POST',
-        body: JSON.stringify({
-          student_code: document.getElementById('g-student').value,
-          semester: document.getElementById('g-sem').value,
-          subject_name: document.getElementById('g-sub').value,
-          tx_score: Number(document.getElementById('g-tx').value),
-          midterm_score: Number(document.getElementById('g-mid').value),
-          final_score: Number(document.getElementById('g-fin').value),
-        }),
+        body: JSON.stringify(body),
       });
-      setMessage('grade-msg', res.message);
+      setMessage('grade-msg', res.message, false);
     } catch (err) {
       setMessage('grade-msg', err.message, true);
     }
   });
 
-  // Luu noi dung cac trang
+  // 4. Luu noi dung cac trang
   document.getElementById('info-form').addEventListener('submit', async (e) => {
     e.preventDefault();
+    const body = {
+      home_intro: document.getElementById('info-home').value.trim(),
+      about_intro: document.getElementById('info-about').value.trim(),
+      contact_info: document.getElementById('info-contact').value.trim(),
+    };
     try {
       const res = await apiFetch('/api/admin/info', {
         method: 'PUT',
-        body: JSON.stringify({
-          home_intro: document.getElementById('info-home').value.trim(),
-          about_intro: document.getElementById('info-about').value.trim(),
-          contact_info: document.getElementById('info-contact').value.trim(),
-        }),
+        body: JSON.stringify(body),
       });
-      setMessage('info-msg', res.message);
+      setMessage('info-msg', res.message, false);
     } catch (err) {
       setMessage('info-msg', err.message, true);
     }
   });
 
-  // Xoa binh luan
+  // 5. Xoa binh luan
   document.getElementById('admin-comments-tbody').addEventListener('click', async (e) => {
     const id = e.target.dataset.del;
-    if (!id || !confirm('Xóa bình luận này?')) return;
+    if (!id) return;
+    if (!confirm('Xóa bình luận này?')) return;
     try {
-      const res = await apiFetch(`/api/admin/comments/${encodeURIComponent(id)}`, { method: 'DELETE' });
-      setMessage('admin-comment-msg', res.message);
+      const res = await apiFetch('/api/admin/comments/' + encodeURIComponent(id), {
+        method: 'DELETE',
+      });
+      setMessage('admin-comment-msg', res.message, false);
       await loadAdminData();
     } catch (err) {
       setMessage('admin-comment-msg', err.message, true);
     }
   });
 
-  await Promise.all([loadAdminData(), loadSiteInfo()]);
+  await loadInfoAndSubjects();
+  await loadAdminData();
 });
