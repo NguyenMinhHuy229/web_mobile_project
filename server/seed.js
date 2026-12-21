@@ -1,4 +1,3 @@
-// Chay file database.sql de tao bang va nap san du lieu mau vao MySQL
 const fs = require('fs');
 const path = require('path');
 const mysql = require('mysql2/promise');

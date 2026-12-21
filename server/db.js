@@ -1,4 +1,3 @@
-// Ket noi MySQL va ham tinh diem trung binh (Slide 61 bai 05)
 const path = require('path');
 const mysql = require('mysql2/promise');
 

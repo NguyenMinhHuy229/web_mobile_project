@@ -1,4 +1,3 @@
-// Khoi dong Express server: phuc vu 5 trang HTML thuan va REST API /api/*
 const path = require('path');
 const express = require('express');
 const cors = require('cors');
@@ -22,7 +21,7 @@ app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(
   session({
-    store: new FileStore({ path: path.join(__dirname, 'sessions'), logFn: () => {} }),
+    store: new FileStore({ path: path.join(__dirname, 'sessions'), logFn: () => { } }),
     secret: process.env.SESSION_SECRET || 'school_portal_session_secret',
     resave: false,
     saveUninitialized: false,
