@@ -1,5 +1,5 @@
 // Xu ly trang quan tri (/admin): tong view, sua diem, sua noi dung, xoa binh luan
-document.addEventListener('DOMContentLoaded', async () => {
+document.addEventListener('DOMContentLoaded', async function () {
   // 1. Tai tong view, danh sach hoc sinh va binh luan
   async function loadAdminData() {
     const res = await fetch('/api/admin/overview');
@@ -11,8 +11,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     let optHtml = '';
     for (let i = 0; i < data.students.length; i++) {
       const s = data.students[i];
-      linkHtml += '<a class="btn btn-sm btn-light" href="/student/' + s.student_code + '">' + s.student_code + ' (' + safeText(s.full_name) + ')</a>';
-      optHtml += '<option value="' + s.student_code + '">' + s.student_code + ' — ' + safeText(s.full_name) + '</option>';
+      linkHtml = linkHtml + '<a class="btn btn-sm btn-light" href="/student/' + s.student_code + '">' + s.student_code + ' (' + s.full_name + ')</a>';
+      optHtml = optHtml + '<option value="' + s.student_code + '">' + s.student_code + ' — ' + s.full_name + '</option>';
     }
     document.getElementById('student-links').innerHTML = linkHtml;
     document.getElementById('g-student').innerHTML = optHtml;
@@ -26,14 +26,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     let html = '';
     for (let i = 0; i < data.comments.length; i++) {
       const c = data.comments[i];
-      html += '<tr>';
-      html += '<td><a class="btn btn-sm" href="/student/' + c.student_code + '">' + c.student_code + '</a></td>';
-      html += '<td>' + safeText(c.author_name) + '</td>';
-      html += '<td>' + safeText(c.author_email) + '</td>';
-      html += '<td><span class="stars">' + '★'.repeat(c.rating) + '</span> (' + c.rating + '/5)</td>';
-      html += '<td>' + safeText(c.content) + '</td>';
-      html += '<td><button type="button" class="btn btn-sm btn-danger" data-del="' + c.id + '">Xóa</button></td>';
-      html += '</tr>';
+      html = html + '<tr>';
+      html = html + '<td><a class="btn btn-sm" href="/student/' + c.student_code + '">' + c.student_code + '</a></td>';
+      html = html + '<td>' + c.author_name + '</td>';
+      html = html + '<td>' + c.author_email + '</td>';
+      html = html + '<td><span class="stars">' + '★'.repeat(c.rating) + '</span> (' + c.rating + '/5)</td>';
+      html = html + '<td>' + c.content + '</td>';
+      html = html + '<td><button type="button" class="btn btn-sm btn-danger" data-del="' + c.id + '">Xóa</button></td>';
+      html = html + '</tr>';
     }
     tbody.innerHTML = html;
   }
@@ -49,13 +49,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     let subHtml = '';
     for (let i = 0; i < data.subjects.length; i++) {
-      subHtml += '<option value="' + data.subjects[i] + '">' + data.subjects[i] + '</option>';
+      subHtml = subHtml + '<option value="' + data.subjects[i] + '">' + data.subjects[i] + '</option>';
     }
     document.getElementById('g-sub').innerHTML = subHtml;
   }
 
   // 3. Luu diem mon hoc
-  document.getElementById('grade-form').addEventListener('submit', async (e) => {
+  document.getElementById('grade-form').addEventListener('submit', async function (e) {
     e.preventDefault();
     const res = await fetch('/api/admin/grades', {
       method: 'POST',
@@ -74,7 +74,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   // 4. Luu noi dung cac trang
-  document.getElementById('info-form').addEventListener('submit', async (e) => {
+  document.getElementById('info-form').addEventListener('submit', async function (e) {
     e.preventDefault();
     const res = await fetch('/api/admin/info', {
       method: 'PUT',
@@ -89,10 +89,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     showMsg('info-msg', data.message, !data.ok);
   });
 
-  // 5. Xoa binh luan
-  document.getElementById('admin-comments-tbody').addEventListener('click', async (e) => {
-    const id = e.target.dataset.del;
-    if (!id || !confirm('Xóa bình luận này?')) return;
+  // 5. Xoa binh luan khi bam nut Xoa
+  document.getElementById('admin-comments-tbody').addEventListener('click', async function (e) {
+    const id = e.target.getAttribute('data-del');
+    if (!id) return;
+    if (!confirm('Xóa bình luận này?')) return;
+
     const res = await fetch('/api/admin/comments/' + id, { method: 'DELETE' });
     const data = await res.json();
     showMsg('admin-comment-msg', data.message, !data.ok);

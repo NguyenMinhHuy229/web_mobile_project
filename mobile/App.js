@@ -1,15 +1,11 @@
-// =====================================================================
-// FILE CHINH MOBILE APP (4 TAB TUONG UNG 4 MAN HINH DE BAI)
-// =====================================================================
-
-import React, { useEffect, useState } from 'react';
+// File chinh Mobile App: 4 Tab tuong ung 4 man hinh de bai
+import React, { useState } from 'react';
 import { Text } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
-import { apiRequest, clearToken, getSavedToken } from './api';
 import HomeScreen from './screens/HomeScreen';
 import StudentScreen from './screens/StudentScreen';
 import ContactScreen from './screens/ContactScreen';
@@ -21,29 +17,10 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [selectedCode, setSelectedCode] = useState('HS001');
 
-  useEffect(() => {
-    async function restoreSession() {
-      const token = await getSavedToken();
-      if (!token) return;
-      try {
-        const res = await apiRequest('/api/me');
-        if (res.user) {
-          setUser(res.user);
-          if (res.user.student_code) setSelectedCode(res.user.student_code);
-        } else {
-          await clearToken();
-        }
-      } catch {
-        // Bo qua neu may chu chua bat
-      }
-    }
-    restoreSession();
-  }, []);
-
   function handleAuthChange(nextUser) {
     setUser(nextUser);
-    if (nextUser?.student_code) setSelectedCode(nextUser.student_code);
-    else if (nextUser?.role === 'admin') setSelectedCode('HS001');
+    if (nextUser && nextUser.student_code) setSelectedCode(nextUser.student_code);
+    else if (nextUser && nextUser.role === 'admin') setSelectedCode('HS001');
   }
 
   return (
@@ -59,14 +36,14 @@ export default function App() {
         >
           <Tab.Screen
             name="Trang chủ"
-            options={{ title: 'Quản Lý Điểm Phổ Thông', tabBarIcon: () => <Text>🏠</Text> }}
+            options={{ title: 'Quản Lý Điểm Phổ Thông', tabBarLabel: 'Trang chủ', tabBarIcon: () => <Text>🏠</Text> }}
           >
             {(props) => <HomeScreen {...props} user={user} onSelectStudent={setSelectedCode} />}
           </Tab.Screen>
 
           <Tab.Screen
             name="Bảng điểm"
-            options={{ title: 'Bảng Điểm & Bình Luận', tabBarIcon: () => <Text>📊</Text> }}
+            options={{ title: 'Bảng Điểm & Bình Luận', tabBarLabel: 'Bảng điểm', tabBarIcon: () => <Text>📊</Text> }}
           >
             {(props) => (
               <StudentScreen
@@ -80,14 +57,14 @@ export default function App() {
 
           <Tab.Screen
             name="Liên hệ"
-            options={{ title: 'Ý Kiến & Liên Hệ', tabBarIcon: () => <Text>✉️</Text> }}
+            options={{ title: 'Ý Kiến & Liên Hệ', tabBarLabel: 'Liên hệ', tabBarIcon: () => <Text>✉️</Text> }}
           >
             {(props) => <ContactScreen {...props} user={user} />}
           </Tab.Screen>
 
           <Tab.Screen
             name="Tài khoản"
-            options={{ title: user ? `Tài khoản (${user.username})` : 'Đăng Nhập', tabBarIcon: () => <Text>👤</Text> }}
+            options={{ title: user ? 'Tài khoản (' + user.username + ')' : 'Đăng Nhập', tabBarLabel: 'Tài khoản', tabBarIcon: () => <Text>👤</Text> }}
           >
             {(props) => <LoginScreen {...props} user={user} onAuthChange={handleAuthChange} />}
           </Tab.Screen>

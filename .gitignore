@@ -19,3 +19,4 @@ mobile/web-build/
 .DS_Store
 Thumbs.db
 .superpowers/
+*.zip

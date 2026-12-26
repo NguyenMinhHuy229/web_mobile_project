@@ -7,17 +7,19 @@ const router = express.Router();
 
 // Tinh diem trung binh va xep loai cua 1 hoc ky
 function calcSemesterSummary(list) {
-  if (list.length === 0) return { avg: null, rank: 'Chưa có điểm' };
+  if (list.length === 0) {
+    return { avg: null, rank: 'Chưa có điểm' };
+  }
   let sum = 0;
   for (let i = 0; i < list.length; i++) {
-    sum += list[i].avg_score;
+    sum = sum + list[i].avg_score;
   }
   const avg = Number((sum / list.length).toFixed(2));
   return { avg: avg, rank: classifyAverage(avg) };
 }
 
 // 1. DANG NHAP / DANG XUAT / KIEM TRA PHIEN
-router.post('/login', async (req, res) => {
+router.post('/login', async function (req, res) {
   const body = req.body || {};
   const username = String(body.username || '').trim();
   const password = String(body.password || '');
@@ -42,19 +44,19 @@ router.post('/login', async (req, res) => {
   res.json({ ok: true, token: token, user: user });
 });
 
-router.post('/logout', (req, res) => {
-  req.session.destroy(() => {
+router.post('/logout', function (req, res) {
+  req.session.destroy(function () {
     res.clearCookie('connect.sid');
     res.json({ ok: true });
   });
 });
 
-router.get('/me', (req, res) => {
+router.get('/me', function (req, res) {
   res.json({ ok: true, user: req.user || null });
 });
 
 // 2. CONG KHAI: THONG TIN TRANG & FORM LIEN HE
-router.get('/info', async (req, res) => {
+router.get('/info', async function (req, res) {
   const [rows] = await pool.query('SELECT info_key, info_value FROM site_info');
   const info = { home_intro: '', about_intro: '', contact_info: '' };
   for (let i = 0; i < rows.length; i++) {
@@ -63,7 +65,7 @@ router.get('/info', async (req, res) => {
   res.json({ ok: true, info: info, subjects: FIXED_SUBJECTS });
 });
 
-router.post('/contacts', async (req, res) => {
+router.post('/contacts', async function (req, res) {
   const body = req.body || {};
   const name = String(body.sender_name || '').trim();
   const email = String(body.email || '').trim();
@@ -81,7 +83,7 @@ router.post('/contacts', async (req, res) => {
 });
 
 // 3. BANG DIEM THEO MA HOC SINH & BINH LUAN CONG KHAI
-router.get('/students/:code', requireAuth, requireStudentAccess, async (req, res) => {
+router.get('/students/:code', requireAuth, requireStudentAccess, async function (req, res) {
   const code = req.params.code;
   const [students] = await pool.query('SELECT * FROM students WHERE student_code = ?', [code]);
   if (students.length === 0) {
@@ -117,12 +119,7 @@ router.get('/students/:code', requireAuth, requireStudentAccess, async (req, res
   });
 });
 
-// Chi tai khoan hoc sinh (user) moi gui binh luan & danh gia
-router.post('/students/:code/comments', requireAuth, requireStudentAccess, async (req, res) => {
-  if (req.user.role !== 'user') {
-    return res.status(403).json({ ok: false, message: 'Quản trị viên không gửi đánh giá bảng điểm.' });
-  }
-
+router.post('/students/:code/comments', requireAuth, requireStudentAccess, async function (req, res) {
   const body = req.body || {};
   const name = String(body.author_name || '').trim();
   const email = String(body.author_email || '').trim();
@@ -145,7 +142,7 @@ router.post('/students/:code/comments', requireAuth, requireStudentAccess, async
 });
 
 // 4. API QUAN TRI (CHI ADMIN)
-router.get('/admin/overview', requireAuth, requireAdmin, async (req, res) => {
+router.get('/admin/overview', requireAuth, requireAdmin, async function (req, res) {
   const [stats] = await pool.query('SELECT total_views FROM site_stats WHERE id = 1');
   const [students] = await pool.query('SELECT * FROM students ORDER BY student_code');
   const [comments] = await pool.query('SELECT * FROM comments ORDER BY id DESC');
@@ -157,12 +154,7 @@ router.get('/admin/overview', requireAuth, requireAdmin, async (req, res) => {
   });
 });
 
-router.get('/admin/students', requireAuth, requireAdmin, async (req, res) => {
-  const [students] = await pool.query('SELECT * FROM students ORDER BY student_code');
-  res.json({ ok: true, students: students });
-});
-
-router.post('/admin/grades', requireAuth, requireAdmin, async (req, res) => {
+router.post('/admin/grades', requireAuth, requireAdmin, async function (req, res) {
   const body = req.body || {};
   const code = String(body.student_code || '').trim();
   const semester = body.semester;
@@ -191,7 +183,7 @@ router.post('/admin/grades', requireAuth, requireAdmin, async (req, res) => {
   res.json({ ok: true, message: 'Đã cập nhật điểm môn ' + subject + ' (' + semester + ') cho ' + code + '.' });
 });
 
-router.put('/admin/info', requireAuth, requireAdmin, async (req, res) => {
+router.put('/admin/info', requireAuth, requireAdmin, async function (req, res) {
   const body = req.body || {};
   const keys = ['home_intro', 'about_intro', 'contact_info'];
   for (let i = 0; i < keys.length; i++) {
@@ -203,7 +195,7 @@ router.put('/admin/info', requireAuth, requireAdmin, async (req, res) => {
   res.json({ ok: true, message: 'Đã cập nhật nội dung các trang!' });
 });
 
-router.delete('/admin/comments/:id', requireAuth, requireAdmin, async (req, res) => {
+router.delete('/admin/comments/:id', requireAuth, requireAdmin, async function (req, res) {
   await pool.query('DELETE FROM comments WHERE id = ?', [req.params.id]);
   res.json({ ok: true, message: 'Đã xóa bình luận.' });
 });

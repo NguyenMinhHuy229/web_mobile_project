@@ -24,7 +24,7 @@ export default function StudentScreen({ navigation, user, selectedCode, onSelect
     if (!user) return;
     try {
       if (user.role === 'admin') {
-        const listRes = await apiRequest('/api/admin/students');
+        const listRes = await apiRequest('/api/admin/overview');
         setStudents(listRes.students);
       }
       const res = await apiRequest('/api/students/' + code);
@@ -123,24 +123,22 @@ export default function StudentScreen({ navigation, user, selectedCode, onSelect
         <Text style={styles.summary}>ĐTB {semester}: {sum.avg} ({sum.rank})</Text>
       </View>
 
-      {user.role === 'user' ? (
-        <View style={styles.card}>
-          <Text style={styles.title}>Bình Luận &amp; Đánh Giá</Text>
-          <TextInput style={styles.input} value={authorName} onChangeText={setAuthorName} placeholder="Tên của bạn" />
-          <TextInput style={styles.input} value={authorEmail} onChangeText={setAuthorEmail} placeholder="Email" autoCapitalize="none" />
-          <View style={styles.row}>
-            {[1, 2, 3, 4, 5].map((s) => (
-              <TouchableOpacity key={s} style={[styles.chip, rating === s && styles.starActive]} onPress={() => setRating(s)}>
-                <Text>★ {s}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-          <TextInput style={styles.input} value={content} onChangeText={setContent} placeholder="Nội dung bình luận..." multiline />
-          <TouchableOpacity style={styles.btn} onPress={handleComment}>
-            <Text style={styles.btnText}>Gửi bình luận</Text>
-          </TouchableOpacity>
+      <View style={styles.card}>
+        <Text style={styles.title}>Bình Luận &amp; Đánh Giá</Text>
+        <TextInput style={styles.input} value={authorName} onChangeText={setAuthorName} placeholder="Tên của bạn" />
+        <TextInput style={styles.input} value={authorEmail} onChangeText={setAuthorEmail} placeholder="Email" autoCapitalize="none" />
+        <View style={styles.row}>
+          {[1, 2, 3, 4, 5].map((s) => (
+            <TouchableOpacity key={s} style={[styles.chip, rating === s && styles.starActive]} onPress={() => setRating(s)}>
+              <Text>★ {s}</Text>
+            </TouchableOpacity>
+          ))}
         </View>
-      ) : null}
+        <TextInput style={styles.input} value={content} onChangeText={setContent} placeholder="Nội dung bình luận..." multiline />
+        <TouchableOpacity style={styles.btn} onPress={handleComment}>
+          <Text style={styles.btnText}>Gửi bình luận</Text>
+        </TouchableOpacity>
+      </View>
 
       <View style={styles.card}>
         <Text style={styles.title}>Bình Luận Công Khai ({data.comments.length})</Text>

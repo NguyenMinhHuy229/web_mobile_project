@@ -1,91 +1,112 @@
-// JS dung chung cho 5 trang HTML: menu, dang xuat, popup 1 phut + cookie (Slide 50), lien he
+// JS dung chung cho 5 trang HTML: menu, dang xuat, popup 1 phut + cookie, lien he
 
 const POPUP_DELAY_MS = 60000; // 1 phut = 60000 ms
 
-// Chong XSS: doi ky tu HTML thanh chu thuong
-function safeText(str) {
-  const div = document.createElement('div');
-  div.textContent = str || '';
-  return div.innerHTML;
-}
-
-// Hien thong bao duoi form
+// Hien thong bao xanh hoac do duoi form
 function showMsg(id, text, isError) {
   const el = document.getElementById(id);
   if (!el) return;
   el.textContent = text;
-  el.className = isError ? 'msg err' : 'msg ok';
+  if (isError) {
+    el.className = 'msg err';
+  } else {
+    el.className = 'msg ok';
+  }
 }
 
-// Ve thanh menu theo trang thai dang nhap
+// Ve thanh menu phia tren tuy theo tai khoan da dang nhap hay chua
 function renderNav(user) {
   const nav = document.getElementById('main-nav');
   if (!nav) return;
 
   let html = '<a href="/">Trang chủ</a>';
+
   if (user && user.role === 'user') {
-    html += '<a href="/student/' + user.student_code + '">Bảng điểm</a>';
+    html = html + '<a href="/student/' + user.student_code + '">Bảng điểm</a>';
   }
   if (user && user.role === 'admin') {
-    html += '<a href="/admin">Quản trị</a>';
-    html += '<a href="/student/HS001">Xem bảng điểm</a>';
+    html = html + '<a href="/admin">Quản trị</a>';
+    html = html + '<a href="/student/HS001">Xem bảng điểm</a>';
   }
-  html += '<a href="/about">Giới thiệu &amp; Liên hệ</a>';
+
+  html = html + '<a href="/about">Giới thiệu &amp; Liên hệ</a>';
 
   if (user) {
-    html += '<button type="button" id="logout-btn" class="btn-logout">Đăng xuất (' + safeText(user.username) + ')</button>';
+    html = html + '<button type="button" id="logout-btn" class="btn-logout">Đăng xuất (' + user.username + ')</button>';
   } else {
-    html += '<a href="/login" class="btn-login">Đăng nhập</a>';
+    html = html + '<a href="/login" class="btn-login">Đăng nhập</a>';
   }
+
   nav.innerHTML = html;
 
   const logoutBtn = document.getElementById('logout-btn');
   if (logoutBtn) {
-    logoutBtn.addEventListener('click', async () => {
+    logoutBtn.addEventListener('click', async function () {
       await fetch('/api/logout', { method: 'POST' });
       window.location.href = '/';
     });
   }
 }
 
-document.addEventListener('DOMContentLoaded', async () => {
-  // 1. Bat/tat menu tren man hinh nho (<800px)
+document.addEventListener('DOMContentLoaded', async function () {
+  // 1. Bat/tat menu khi man hinh nho hon 800px
   const menuBtn = document.getElementById('menu-btn');
   const nav = document.getElementById('main-nav');
   if (menuBtn && nav) {
-    menuBtn.addEventListener('click', () => nav.classList.toggle('open'));
+    menuBtn.addEventListener('click', function () {
+      if (nav.classList.contains('open')) {
+        nav.classList.remove('open');
+      } else {
+        nav.classList.add('open');
+      }
+    });
   }
 
-  // 2. Kiem tra phien dang nhap va ve thanh menu
+  // 2. Hoi server xem ai dang dang nhap roi ve thanh menu
   const meRes = await fetch('/api/me');
   const meData = await meRes.json();
   const user = meData.user;
   renderNav(user);
 
+  // Doi nut chinh tren Trang chu neu da dang nhap
   const heroBtn = document.getElementById('hero-main-btn');
   if (heroBtn && user) {
-    heroBtn.href = user.role === 'admin' ? '/admin' : '/student/' + user.student_code;
-    heroBtn.textContent = user.role === 'admin' ? 'Vào Trang Quản Trị' : 'Xem Bảng Điểm Của Tôi';
+    if (user.role === 'admin') {
+      heroBtn.href = '/admin';
+      heroBtn.textContent = 'Vào Trang Quản Trị';
+    } else {
+      heroBtn.href = '/student/' + user.student_code;
+      heroBtn.textContent = 'Xem Bảng Điểm Của Tôi';
+    }
   }
 
-  // 3. Tai chu gioi thieu cho Trang chu & Trang Gioi thieu tu database
+  // 3. Tai chu gioi thieu va thong tin lien he tu database
   const homeIntro = document.getElementById('home-intro');
   const aboutIntro = document.getElementById('about-intro');
   if (homeIntro || aboutIntro) {
     const infoRes = await fetch('/api/info');
     const infoData = await infoRes.json();
-    if (homeIntro) homeIntro.textContent = infoData.info.home_intro;
-    if (aboutIntro) aboutIntro.textContent = infoData.info.about_intro;
+    if (homeIntro) {
+      homeIntro.textContent = infoData.info.home_intro;
+    }
+    if (aboutIntro) {
+      aboutIntro.textContent = infoData.info.about_intro;
+    }
     const contactInfo = document.getElementById('contact-info');
-    if (contactInfo) contactInfo.textContent = infoData.info.contact_info;
+    if (contactInfo) {
+      contactInfo.textContent = infoData.info.contact_info;
+    }
   }
 
-  // 4. Popup quang cao sau 1 phut o Trang chu + luu cookie khi bam Dong (Slide 50 bai 05)
+  // 4. Popup quang cao sau 1 phut o Trang chu + luu cookie khi bam Dong
   const popup = document.getElementById('promo-popup');
   if (popup && !document.cookie.includes('hide_promo_popup=true')) {
-    setTimeout(() => popup.classList.add('open'), POPUP_DELAY_MS);
+    setTimeout(function () {
+      popup.classList.add('open');
+    }, POPUP_DELAY_MS);
+
     const closeBtn = document.getElementById('promo-close');
-    closeBtn.addEventListener('click', () => {
+    closeBtn.addEventListener('click', function () {
       popup.classList.remove('open');
       document.cookie = 'hide_promo_popup=true; max-age=604800; path=/';
     });
@@ -94,7 +115,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // 5. Gui form lien he o trang /about
   const contactForm = document.getElementById('contact-form');
   if (contactForm) {
-    contactForm.addEventListener('submit', async (e) => {
+    contactForm.addEventListener('submit', async function (e) {
       e.preventDefault();
       const res = await fetch('/api/contacts', {
         method: 'POST',
@@ -107,7 +128,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
       const data = await res.json();
       showMsg('contact-msg', data.message, !data.ok);
-      if (data.ok) contactForm.reset();
+      if (data.ok) {
+        contactForm.reset();
+      }
     });
   }
 });

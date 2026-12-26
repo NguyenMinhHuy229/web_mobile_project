@@ -1,24 +1,22 @@
-const path = require('path');
 const mysql = require('mysql2/promise');
-
-require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 const FIXED_SUBJECTS = [
   'Toán học', 'Ngữ văn', 'Tiếng Anh', 'Vật lý',
   'Hóa học', 'Sinh học', 'Lịch sử', 'Tin học',
 ];
 
+// Doi mat khau MySQL tren may cua ban tai day
 const pool = mysql.createPool({
-  host: process.env.DB_HOST || 'localhost',
-  port: Number(process.env.DB_PORT || 3306),
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASSWORD || '',
-  database: process.env.DB_NAME || 'school_grades_db',
+  host: 'localhost',
+  port: 3306,
+  user: 'root',
+  password: '12345',
+  database: 'school_grades_db',
   charset: 'utf8mb4',
   allowPublicKeyRetrieval: true,
 });
 
-// Cong thuc tinh diem trung binh mon: (TX*1 + GK*2 + CK*3) / 6
+// Tinh diem trung binh mon: (TX*1 + GK*2 + CK*3) / 6
 function calcSubjectAvg(tx, gk, ck) {
   const tong = Number(tx) + Number(gk) * 2 + Number(ck) * 3;
   return Number((tong / 6).toFixed(2));

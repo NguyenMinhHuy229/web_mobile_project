@@ -1,7 +1,7 @@
 // Man hinh dang nhap / dang xuat (LoginScreen)
 import React, { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { apiRequest, clearToken, saveToken } from '../api';
+import { apiRequest, setToken } from '../api';
 
 export default function LoginScreen({ navigation, user, onAuthChange }) {
   const [username, setUsername] = useState('');
@@ -10,7 +10,7 @@ export default function LoginScreen({ navigation, user, onAuthChange }) {
   async function handleLogin() {
     try {
       const res = await apiRequest('/api/login', 'POST', { username: username.trim(), password: password });
-      await saveToken(res.token);
+      setToken(res.token);
       onAuthChange(res.user);
       setPassword('');
       navigation.navigate('Bảng điểm');
@@ -23,7 +23,7 @@ export default function LoginScreen({ navigation, user, onAuthChange }) {
     try {
       await apiRequest('/api/logout', 'POST');
     } catch {}
-    await clearToken();
+    setToken(null);
     onAuthChange(null);
     Alert.alert('Thông báo', 'Đã đăng xuất.');
   }

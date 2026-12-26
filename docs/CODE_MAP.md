@@ -17,7 +17,7 @@
 | Xem/sửa phân quyền `admin`/`user`, mã hóa mật khẩu, JWT, chặn xem trộm điểm | `server/auth.js` |
 | Xem/sửa đếm tổng lượt xem toàn Website & định tuyến 5 trang HTML | `server/server.js` |
 | Xem/sửa toàn bộ đường dẫn REST API (`/api/*`) | `server/routes/api.js` |
-| Xem/sửa dữ liệu mẫu (tài khoản `admin` & 3 học sinh) | `server/seed.js` |
+| Xem/sửa dữ liệu mẫu (tài khoản `admin` & 3 học sinh) | `server/database.sql` (chạy qua `server/seed.js`) |
 | Đổi địa chỉ máy chủ khi chạy Mobile trên điện thoại thật | `mobile/api.js` (dòng `SERVER_URL`) |
 | Sửa 4 tab của Mobile App | `mobile/App.js` |
 | Sửa 4 màn hình Mobile App | `mobile/screens/HomeScreen.js`, `LoginScreen.js`, `StudentScreen.js`, `ContactScreen.js` |
@@ -28,6 +28,5 @@
 | :--- | :---: | :--- |
 | `server/` (lõi + API) | 6 | `server.js`, `db.js`, `auth.js`, `database.sql`, `seed.js`, `routes/api.js` |
 | `server/public/` (Web thuần) | 10 | `index.html`, `login.html`, `student.html`, `about.html`, `admin.html`, `style.css`, `common.js`, `login.js`, `student.js`, `admin.js` |
-| `server/tests/` | 1 | `app.test.js` |
 | `mobile/` | 6 | `App.js`, `api.js`, `screens/HomeScreen.js`, `LoginScreen.js`, `StudentScreen.js`, `ContactScreen.js` |
 | `docs/` + `README.md` | 4 | `docs/DESIGN.md`, `docs/PROGRESS_CHECKLIST.md`, `docs/CODE_MAP.md`, `README.md` |

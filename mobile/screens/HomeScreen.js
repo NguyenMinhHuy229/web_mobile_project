@@ -13,7 +13,7 @@ export default function HomeScreen({ navigation, user, onSelectStudent }) {
       .catch(() => setIntro('Hệ thống Quản lý Điểm Trường Phổ Thông.'));
 
     if (user && user.role === 'admin') {
-      apiRequest('/api/admin/students')
+      apiRequest('/api/admin/overview')
         .then((res) => setStudents(res.students))
         .catch(() => setStudents([]));
     } else {
@@ -56,6 +56,16 @@ export default function HomeScreen({ navigation, user, onSelectStudent }) {
       <View style={styles.card}>
         <Text style={styles.title}>Quy Chế Tính Điểm</Text>
         <Text style={styles.muted}>ĐTB môn = (Thường xuyên ×1 + Giữa kỳ ×2 + Cuối kỳ ×3) / 6.</Text>
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.title}>8 Môn Học Phổ Thông</Text>
+        <Text style={styles.muted}>Toán học, Ngữ văn, Tiếng Anh, Vật lý, Hóa học, Sinh học, Lịch sử, Tin học.</Text>
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.title}>Hướng Dẫn Tra Cứu</Text>
+        <Text style={styles.muted}>Đăng nhập bằng mã học sinh (HS001, HS002, HS003) để xem điểm Học kỳ 1, Học kỳ 2 và gửi bình luận đánh giá.</Text>
       </View>
     </ScrollView>
   );

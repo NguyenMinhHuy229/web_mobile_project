@@ -1,11 +1,7 @@
-// Xac thuc & phan quyen: bam mat khau SHA-256, Session (Web) va JWT (Mobile - Slide 17-18 bai 11)
 const crypto = require('crypto');
-const path = require('path');
 const jwt = require('jsonwebtoken');
 
-require('dotenv').config({ path: path.join(__dirname, '.env') });
-
-const JWT_SECRET = process.env.JWT_SECRET || 'school_portal_jwt_secret';
+const JWT_SECRET = 'school_portal_jwt_secret';
 
 // Bam mat khau bang SHA-256 (khop voi ham SHA2 trong MySQL)
 function hashPassword(password) {

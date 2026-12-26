@@ -93,7 +93,23 @@ th { background: #F1F5F9; color: #0F4C5C; }
   align-items: center; justify-content: center; padding: 16px; z-index: 999;
 }
 .popup-bg.open { display: flex; }
-.popup-box { background: #FFFFFF; max-width: 400px; width: 100%; padding: 24px; border-radius: 10px; text-align: center; }
+.popup-box {
+  background: #FFFFFF; max-width: 390px; width: 100%; border-radius: 12px;
+  overflow: hidden; text-align: center; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+.popup-head {
+  background: #0F4C5C; color: #FFFFFF; padding: 12px 16px;
+  font-size: 13px; font-weight: bold; letter-spacing: 0.5px;
+}
+.popup-body { padding: 20px 22px 22px; }
+.popup-img { width: 170px; height: auto; display: block; margin: 0 auto 14px; border-radius: 6px; }
+.popup-body h3 { font-size: 17px; color: #0F4C5C; margin-bottom: 8px; }
+.popup-desc { font-size: 13.5px; color: #475569; margin-bottom: 12px; line-height: 1.55; }
+.popup-price {
+  background: #FEF3C7; color: #92400E; padding: 8px 12px; border-radius: 8px;
+  font-size: 14px; margin-bottom: 16px;
+}
+.popup-btn { width: 100%; padding: 10px 16px; }
 
 /* =====================================================================
    5. RESPONSIVE NGUONG 2: MAN HINH VUA (800px - 1200px) -> 2 COT

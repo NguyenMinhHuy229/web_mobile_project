@@ -11,7 +11,7 @@
     <div class="container header-row">
       <a href="/" class="brand">Quản Lý Điểm Trường Phổ Thông</a>
       <button type="button" id="menu-btn" class="menu-btn">Menu</button>
-      <nav id="main-nav" class="main-nav" data-page="student"></nav>
+      <nav id="main-nav" class="main-nav"></nav>
     </div>
   </header>
 
@@ -65,36 +65,30 @@
         <div class="box">
           <h2>Bình Luận &amp; Đánh Giá</h2>
 
-          <!-- Form binh luan: chi hien voi hoc sinh (user), an voi admin -->
-          <div id="comment-form-wrap" style="display: none;">
-            <form id="comment-form" class="form-stack">
-              <label for="c-name">Tên người gửi</label>
-              <input type="text" id="c-name" required>
+          <!-- Form binh luan & danh gia -->
+          <form id="comment-form" class="form-stack">
+            <label for="c-name">Tên người gửi</label>
+            <input type="text" id="c-name" required>
 
-              <label for="c-email">Email</label>
-              <input type="email" id="c-email" placeholder="tenban@school.edu.vn" required>
+            <label for="c-email">Email</label>
+            <input type="email" id="c-email" placeholder="tenban@school.edu.vn" required>
 
-              <label for="c-rating">Điểm đánh giá (1 – 5 sao)</label>
-              <select id="c-rating">
-                <option value="5">5 sao — Rất hài lòng</option>
-                <option value="4">4 sao — Hài lòng</option>
-                <option value="3">3 sao — Bình thường</option>
-                <option value="2">2 sao — Cần xem lại</option>
-                <option value="1">1 sao — Cần phúc khảo</option>
-              </select>
+            <label for="c-rating">Điểm đánh giá (1 – 5 sao)</label>
+            <select id="c-rating">
+              <option value="5">5 sao — Rất hài lòng</option>
+              <option value="4">4 sao — Hài lòng</option>
+              <option value="3">3 sao — Bình thường</option>
+              <option value="2">2 sao — Cần xem lại</option>
+              <option value="1">1 sao — Cần phúc khảo</option>
+            </select>
 
-              <label for="c-content">Nội dung bình luận</label>
-              <textarea id="c-content" rows="3" placeholder="Nhập góp ý hoặc thắc mắc về điểm..." required></textarea>
+            <label for="c-content">Nội dung bình luận</label>
+            <textarea id="c-content" rows="3" placeholder="Nhập góp ý hoặc thắc mắc về điểm..." required></textarea>
 
-              <button type="submit" class="btn">Gửi bình luận &amp; đánh giá</button>
-              <p id="comment-msg" class="msg"></p>
-            </form>
-            <hr>
-          </div>
-
-          <p id="admin-note" class="notice" style="display: none;">
-            Bạn đang xem với quyền Quản trị viên. Vào <a href="/admin">Trang quản trị</a> để xóa bình luận.
-          </p>
+            <button type="submit" class="btn">Gửi bình luận &amp; đánh giá</button>
+            <p id="comment-msg" class="msg"></p>
+          </form>
+          <hr>
 
           <h3>Các bình luận công khai (<span id="comment-count">0</span>)</h3>
           <div id="comment-list">Đang tải bình luận...</div>

@@ -17,11 +17,7 @@ npm run seed         # Tạo bảng MySQL + nạp dữ liệu mẫu (1 lần đ�
 npm start            # Chạy server tại http://localhost:3000
 ```
 
-Chạy kiểm thử tự động:
-```powershell
-cd server
-npm test
-```
+*(Nếu máy khác có mật khẩu MySQL khác `12345`, chỉ cần sửa dòng `password` trong `server/db.js` và `server/seed.js`.)*
 
 ### Tài khoản mẫu
 - **Quản trị viên (`admin`):** `admin` / `Admin@123`
