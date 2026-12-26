@@ -8,14 +8,14 @@
   - **Bảng điểm theo mã học sinh (`/student/:code`):** Xem điểm 8 môn theo `HK1`/`HK2`, tự tính ĐTB & xếp loại; chống xem trộm điểm học sinh khác; có **Form bình luận & đánh giá 1–5 sao** hiển thị công khai.
   - **Giới thiệu & Liên hệ (`/about`):** Hiển thị thông tin giới thiệu, liên hệ và **Form gửi ý kiến** lưu vào MySQL.
   - **Trang Quản trị (`/admin` — chỉ `admin`):** Xem **tổng lượt view toàn Website**, cập nhật điểm môn học, cập nhật nội dung các trang, xem danh sách và xóa bình luận người dùng.
-  - **Giao diện Responsive:** Tự viết CSS thuần theo 3 ngưỡng màn hình (`> 1200px`, `800px – 1200px`, `< 800px` kèm nút thu gọn Menu).
+  - **Giao diện Responsive:** 3 ngưỡng màn hình (`> 1200px`, `800px – 1200px`, `< 800px` kèm nút thu gọn Menu).
 - **Mobile App (React Native — Expo Go SDK 58):**
   - Giao tiếp với Website qua **API (`/api/*`)** và xác thực bằng **JWT**.
   - Gồm 4 màn hình: **Trang chủ**, **Bảng điểm & Bình luận**, **Ý kiến & Liên hệ**, **Đăng nhập / Tài khoản**.
 
 ## 2. Mức Độ Hoàn Thiện
 
-- **100%** (Hoàn thành đầy đủ tất cả các yêu cầu của Website và Mobile App trong bảng chấm `Yeu cau BTL.pdf`, không sử dụng thư viện UI bên ngoài).
+- **100%** (Hoàn thành đầy đủ tất cả các yêu cầu của Website và Mobile App, không sử dụng thư viện UI bên ngoài).
 
 ## 3. Phân Công Nhiệm Vụ Của Từng Thành Viên
 
